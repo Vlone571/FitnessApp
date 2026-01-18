@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   StatusBar,
   Alert,
+  Dimensions
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -15,7 +16,7 @@ import {
   LocaleConfig,
 } from 'react-native-calendars';
 import { Ionicons } from '@expo/vector-icons';
-
+import { ProgressChart } from 'react-native-chart-kit';
 import styles from './Activity.styles';
 import AddModal from './AddModal';
 
@@ -35,11 +36,11 @@ LocaleConfig.defaultLocale = 'ru';
 
 /* ===== MOCK DATA ===== */
 const DATA = {
-  '2026-01-10': [
+  '2026-01-18': [
     { id: '1', type: 'Завтрак', color: '#22C55E', calories: 450 },
     { id: '2', type: 'Обед', color: '#3B82F6', calories: 720 },
   ],
-  '2026-01-11': [
+  '2026-01-17': [
     { id: '1', type: 'Ужин', color: '#F59E0B', calories: 600 },
   ],
 };
@@ -71,7 +72,30 @@ export default function Activity() {
 
   const entries = data[selectedDate] || [];
   const totalCalories = entries.reduce((sum, item) => sum + item.calories, 0);
+  const totalMacros = entries.reduce(
+    (acc, item) => {
+      acc.protein += item.protein || 0;
+      acc.fat += item.fat || 0;
+      acc.carbs += item.carbs || 0;
+      return acc;
+    },
+    { protein: 0, fat: 0, carbs: 0 }
+  );
+  const screenWidth = Dimensions.get("window").width;
 
+  const dataMacros = {
+    labels: ['Белки', 'Жиры', 'Углеводы'],
+    data: [0.4, 0.3, 0.3],
+    colors: ['#22C55E', '#F59E0B', '#3B82F6']
+  };
+  const chartConfig = {
+    backgroundGradientFrom: 'transparent',
+    backgroundGradientTo: 'transparent',
+    backgroundGradientFromOpacity: 0,
+    backgroundGradientToOpacity: 0,
+    color: (opacity = 1) => `rgba(34, 197, 94, ${opacity})`, // основной цвет
+    strokeWidth: 12,
+  };
   // Добавление новой записи
   const handleAddEntry = (entry) => {
     const newEntry = { ...entry, id: Date.now().toString() };
@@ -167,7 +191,7 @@ export default function Activity() {
           </View>
 
           {/* ===== Сводка ===== */}
-          <View style={styles.summaryContainer}>
+          <View style={[styles.summaryContainer, { marginTop: calendarMode === 'month' ? '0' : '16' }]}>
             <View>
               <Text style={styles.summaryLabel}>Всего за день</Text>
               <Text style={styles.summaryValue}>{totalCalories} kcal</Text>
@@ -222,8 +246,47 @@ export default function Activity() {
             </View>
           ) : (
             <View style={[styles.pieContainer, { maxHeight: calendarMode === 'month' ? '33%' : '60%' }]}>
-              <Text style={styles.empty}>Диаграмма (в разработке)</Text>
+              {entries.length > 0 ? (
+                <>
+                  <ProgressChart
+                    data={dataMacros} // массив чисел от 0 до 1, например [0.4, 0.3, 0.3]
+                    width={screenWidth}
+                    height={320}
+                    strokeWidth={32}
+                    radius={32}
+                    chartConfig={chartConfig}
+                    hideLegend={true}
+                    withCustomBarColorFromData
+                  />
+
+                  {/* Кастомная легенда */}
+                  {calendarMode !== 'month' && (
+                    <View style={styles.informationBar}>
+                      <View style={{ alignItems: 'center', marginHorizontal: 15 }}>
+                        <View style={{ width: 12, height: 12, backgroundColor: '#22C55E', borderRadius: 6, marginBottom: 4 }} />
+                        <Text style={{ fontSize: 16, color: '#E5E7EB' }}>Белки</Text>
+                        <Text style={{ fontSize: 12, color: '#E5E7EB' }}>20/40</Text>
+                      </View>
+
+                      <View style={{ alignItems: 'center', }}>
+                        <View style={{ width: 12, height: 12, backgroundColor: '#F59E0B', borderRadius: 6, marginBottom: 4 }} />
+                        <Text style={{ fontSize: 16, color: '#E5E7EB' }}>Жиры</Text>
+                        <Text style={{ fontSize: 12, color: '#E5E7EB' }}>20/40</Text>
+                      </View>
+
+                      <View style={{ alignItems: 'center', }}>
+                        <View style={{ width: 12, height: 12, backgroundColor: '#3B82F6', borderRadius: 6, marginBottom: 4 }} />
+                        <Text style={{ fontSize: 16, color: '#E5E7EB' }}>Углеводы</Text>
+                        <Text style={{ fontSize: 12, color: '#E5E7EB' }}>20/40</Text>
+                      </View>
+                    </View>
+                  )}
+                </>
+              ) : (
+                <Text style={styles.empty}>Нет данных для диаграммы</Text>
+              )}
             </View>
+
           )}
         </View>
       </CalendarProvider>

@@ -17,6 +17,8 @@ export default StyleSheet.create({
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 2 },
     elevation: 5,
+    borderWidth: 1,
+    borderColor: '#334155',
   },
 
   modalTitle: {

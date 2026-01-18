@@ -58,6 +58,7 @@ export default StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     marginTop: 16,
+
   },
 
   summaryLabel: {
@@ -155,5 +156,17 @@ export default StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    marginTop: 10
+  },
+  informationBar: {
+    width: '80%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    backgroundColor: '#1E293B',
+    borderRadius: 24,
+    marginTop: 8,
+    alignItems: 'center',
+    height: 70
   },
 });
