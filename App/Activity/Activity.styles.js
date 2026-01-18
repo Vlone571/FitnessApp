@@ -1,27 +1,85 @@
-import { StyleSheet, Platform } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 export default StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: '#020617',
   },
+
+  container: {
+    flex: 1,
+  },
+
+  /* ===== Календарь ===== */
+  calendarWrapper: {
+    overflow: 'hidden',
+    backgroundColor: '#020617',
+  },
+
+  calendarToggle: {
+    flexDirection: 'row',
+    marginHorizontal: 16,
+    marginTop: 12,
+    marginBottom: 8,
+    backgroundColor: '#1E293B',
+    borderRadius: 20,
+    padding: 4,
+    borderWidth: 1,
+    borderColor: '#334155',
+  },
+
+  calendarToggleButton: {
+    flex: 1,
+    height: 36,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 16,
+  },
+
+  calendarToggleActive: {
+    backgroundColor: '#22C55E',
+  },
+
+  calendarToggleText: {
+    color: '#94A3B8',
+    fontSize: 14,
+    fontWeight: '500',
+  },
+
+  calendarToggleTextActive: {
+    color: '#020617',
+    fontWeight: '600',
+  },
+
+  /* ===== Сводка ===== */
   summaryContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingTop: 16,
+    marginTop: 16,
+  },
+
+  summaryLabel: {
+    color: '#94A3B8',
+    fontSize: 14,
+    fontWeight: '500',
+  },
+
+  summaryValue: {
+    color: '#22C55E',
+    fontSize: 32,
+    fontWeight: '700',
+    marginTop: 4,
   },
 
   tabBarButtons: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
-    width: '60%',
+    alignItems: 'center',
     backgroundColor: '#1E293B',
     borderRadius: 24,
-    height: 76,
-    alignItems: 'center',
     paddingHorizontal: 8,
+    height: 56,
   },
 
   tabButton: {
@@ -31,11 +89,7 @@ export default StyleSheet.create({
     backgroundColor: '#22C55E',
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 4,
+    marginLeft: 8,
   },
 
   toggleWrapper: {
@@ -56,46 +110,20 @@ export default StyleSheet.create({
     backgroundColor: '#22C55E',
   },
 
-
-  tabButtonActive: {
-    backgroundColor: '#10B981', // активная кнопка чуть ярче
-  },
-
-  summaryLabel: {
-    color: '#94A3B8',
-    fontSize: 14,
-    fontWeight: '500',
-  },
-
-  summaryValue: {
-    color: '#22C55E',
-    fontSize: 32,
-    fontWeight: '700',
-    marginTop: 4,
-  },
-
+  /* ===== Список ===== */
   list: {
-    paddingTop: 16,
     paddingHorizontal: 16,
+    paddingTop: 16,
     paddingBottom: 32,
   },
 
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1E293B', // чуть светлее, чтобы отделялось от фона
+    backgroundColor: '#1E293B',
     borderRadius: 16,
     padding: 16,
     marginBottom: 12,
-
-    // Тень iOS
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 6,
-
-    // Тень Android
-    elevation: 6,
   },
 
   cardIndicator: {
@@ -105,23 +133,27 @@ export default StyleSheet.create({
     backgroundColor: '#22C55E',
     marginRight: 16,
   },
+
   cardTitle: {
     color: '#E5E7EB',
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: '600',
   },
+
   cardCalories: {
     color: '#94A3B8',
     marginTop: 4,
-    fontSize: 14,
   },
+
   empty: {
     textAlign: 'center',
     color: '#64748B',
     marginTop: 32,
     fontSize: 16,
   },
+
   pieContainer: {
+    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
