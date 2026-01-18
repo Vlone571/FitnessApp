@@ -3,68 +3,107 @@ import { StyleSheet } from 'react-native';
 export default StyleSheet.create({
   modalContainer: {
     flex: 1,
-    backgroundColor: 'rgba(2, 6, 23, 0.7)',
     justifyContent: 'center',
-    alignItems: 'center',
-    padding: 16,
+    backgroundColor: 'rgba(0,0,0,0.5)',
   },
+
   modalContent: {
-    width: '100%',
-    backgroundColor: '#1E293B',
-    borderRadius: 20,
+    marginHorizontal: 20,
+    backgroundColor: '#020617',
+    borderRadius: 16,
     padding: 20,
+    shadowColor: '#000',
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 5,
   },
+
   modalTitle: {
     fontSize: 18,
     fontWeight: '700',
     color: '#E5E7EB',
     marginBottom: 8,
+    textAlign: 'center',
   },
+
   modalDate: {
     fontSize: 14,
     color: '#94A3B8',
+    textAlign: 'center',
     marginBottom: 16,
   },
+
+  mealOptions: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 16,
+  },
+
+  mealButton: {
+    flex: 1,
+    marginHorizontal: 4,
+    paddingVertical: 10,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  mealButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+
   input: {
-    backgroundColor: '#334155',
-    color: '#E5E7EB',
+    backgroundColor: '#1E293B',
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    marginBottom: 12,
-    fontSize: 16,
+    color: '#E5E7EB',
+    fontSize: 14,
+    marginBottom: 16,
   },
+
   buttonRow: {
     flexDirection: 'row',
-    justifyContent: 'flex-end',
-    marginTop: 12,
+    justifyContent: 'space-between',
   },
+
   cancelButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#64748B',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    backgroundColor: '#334155',
     borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    flex: 1,
     marginRight: 8,
+    justifyContent: 'center',
   },
+
   addButton: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#22C55E',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
     borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    flex: 1,
+    marginLeft: 8,
+    justifyContent: 'center',
   },
+
   buttonText: {
     color: '#E5E7EB',
     fontSize: 14,
-    marginLeft: 4,
+    fontWeight: '600',
+    marginLeft: 6,
   },
+
   buttonTextAdd: {
     color: '#020617',
     fontSize: 14,
-    marginLeft: 4,
     fontWeight: '600',
+    marginLeft: 6,
   },
 });

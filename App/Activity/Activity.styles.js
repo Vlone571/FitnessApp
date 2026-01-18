@@ -113,8 +113,7 @@ export default StyleSheet.create({
   /* ===== Список ===== */
   list: {
     paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 32,
+    paddingTop: 5,
   },
 
   card: {

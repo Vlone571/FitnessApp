@@ -4,77 +4,113 @@ import {
   View,
   Text,
   TouchableOpacity,
-  TextInput,
   KeyboardAvoidingView,
+  TouchableWithoutFeedback,
+  Keyboard,
   Platform,
+  TextInput,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import styles from './AddModal.styles'; // отдельный файл стилей
+import styles from './AddModal.styles';
+
+const MEAL_TYPES = [
+  { type: 'Завтрак', color: '#22C55E' },
+  { type: 'Обед', color: '#3B82F6' },
+  { type: 'Ужин', color: '#F59E0B' },
+  { type: 'Перекус', color: '#EF4444' },
+];
 
 export default function AddModal({ visible, onClose, date, onAddEntry }) {
-  const [title, setTitle] = useState('');
+  const [selectedMeal, setSelectedMeal] = useState(null);
   const [calories, setCalories] = useState('');
 
   const handleAdd = () => {
-    if (!title || !calories) return;
+    if (!selectedMeal || !calories) return;
 
-    // Передаем данные родителю
-    onAddEntry?.({ title, calories: Number(calories), date });
+    const newEntry = {
+      id: Date.now().toString(),
+      type: selectedMeal.type,
+      color: selectedMeal.color,
+      calories: Number(calories),
+      date,
+    };
 
-    // Сбрасываем поля
-    setTitle('');
+    onAddEntry?.(newEntry);
+
+    // Сброс состояния
+    setSelectedMeal(null);
     setCalories('');
 
-    // Закрываем модалку
     onClose();
   };
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="fade"
-    >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.modalContainer}
-      >
-        <View style={styles.modalContent}>
-          {/* Заголовок */}
-          <Text style={styles.modalTitle}>Добавить запись</Text>
-          <Text style={styles.modalDate}>Дата: {date}</Text>
+    <Modal visible={visible} transparent animationType="fade">
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          style={styles.modalContainer}
+        >
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Добавить прием пищи</Text>
+            <Text style={styles.modalDate}>Дата: {date}</Text>
 
-          {/* Поля ввода */}
-          <TextInput
-            placeholder="Название"
-            placeholderTextColor="#94A3B8"
-            value={title}
-            onChangeText={setTitle}
-            style={styles.input}
-          />
-          <TextInput
-            placeholder="Калории"
-            placeholderTextColor="#94A3B8"
-            value={calories}
-            onChangeText={setCalories}
-            keyboardType="numeric"
-            style={styles.input}
-          />
+            {/* Выбор типа еды */}
+            <View style={styles.mealOptions}>
+              {MEAL_TYPES.map((meal) => (
+                <TouchableOpacity
+                  key={meal.type}
+                  style={[
+                    styles.mealButton,
+                    {
+                      backgroundColor:
+                        selectedMeal?.type === meal.type
+                          ? meal.color
+                          : '#1E293B',
+                    },
+                  ]}
+                  onPress={() => setSelectedMeal(meal)}
+                >
+                  <Text
+                    style={[
+                      styles.mealButtonText,
+                      {
+                        color:
+                          selectedMeal?.type === meal.type ? '#020617' : '#E5E7EB',
+                      },
+                    ]}
+                  >
+                    {meal.type}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
 
-          {/* Кнопки */}
-          <View style={styles.buttonRow}>
-            <TouchableOpacity style={styles.cancelButton} onPress={onClose}>
-              <Ionicons name="close" size={20} color="#E5E7EB" />
-              <Text style={styles.buttonText}>Отмена</Text>
-            </TouchableOpacity>
+            {/* Ввод калорий */}
+            <TextInput
+              placeholder="Калории"
+              placeholderTextColor="#94A3B8"
+              value={calories}
+              onChangeText={setCalories}
+              keyboardType="numeric"
+              style={styles.input}
+            />
 
-            <TouchableOpacity style={styles.addButton} onPress={handleAdd}>
-              <Ionicons name="checkmark" size={20} color="#020617" />
-              <Text style={styles.buttonTextAdd}>Добавить</Text>
-            </TouchableOpacity>
+            {/* Кнопки */}
+            <View style={styles.buttonRow}>
+              <TouchableOpacity style={styles.cancelButton} onPress={onClose}>
+                <Ionicons name="close" size={20} color="#E5E7EB" />
+                <Text style={styles.buttonText}>Отмена</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity style={styles.addButton} onPress={handleAdd}>
+                <Ionicons name="checkmark" size={20} color="#020617" />
+                <Text style={styles.buttonTextAdd}>Добавить</Text>
+              </TouchableOpacity>
+            </View>
           </View>
-        </View>
-      </KeyboardAvoidingView>
+        </KeyboardAvoidingView>
+      </TouchableWithoutFeedback>
     </Modal>
   );
 }
