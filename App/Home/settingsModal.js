@@ -4,29 +4,46 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import styles from './settings.styles';
 import PickerModal from './PickerModal';
-import { defaultSettings } from '../../src/userSettings';
+import { useFood } from '../../src/FoodContext';
 import { calculateDailyCalories, calculateWater, calculateMacros } from '../../src/nutritionCalculator';
 
 export default function SettingsModal({ visible, onClose }) {
   const [activePicker, setActivePicker] = useState(null);
 
-  // Настройки пользователя
-  const [age, setAge] = useState(defaultSettings.age);
-  const [weight, setWeight] = useState(defaultSettings.weight);
-  const [height, setHeight] = useState(defaultSettings.height);
-  const [activityLevel, setActivityLevel] = useState(defaultSettings.activityLevel);
-  const [goal, setGoal] = useState(defaultSettings.goal);
-  const [workoutsPerWeek, setWorkoutsPerWeek] = useState(defaultSettings.workoutsPerWeek);
-  const [gender, setGender] = useState(defaultSettings.gender);
+  const { settings, setSettings } = useFood();
+
+  // Настройки пользователя (локальные состояния для UI)
+  const [age, setAge] = useState(settings?.age);
+  const [weight, setWeight] = useState(settings?.weight);
+  const [height, setHeight] = useState(settings?.height);
+  const [activityLevel, setActivityLevel] = useState(settings?.activityLevel);
+  const [goal, setGoal] = useState(settings?.goal);
+  const [workoutsPerWeek, setWorkoutsPerWeek] = useState(settings?.workoutsPerWeek);
+  const [gender, setGender] = useState(settings?.gender);
 
   // Результаты расчётов
-  const [calories, setCalories] = useState(defaultSettings.calories);
-  const [water, setWater] = useState(defaultSettings.water);
+  const [calories, setCalories] = useState(settings?.calories);
+  const [water, setWater] = useState(settings?.water);
   const [macros, setMacros] = useState({
-    protein: defaultSettings.protein,
-    fat: defaultSettings.fat,
-    carbs: defaultSettings.carbs,
+    protein: settings?.protein,
+    fat: settings?.fat,
+    carbs: settings?.carbs,
   });
+
+  // Синхронизация локальной формы с глобальными настройками
+  useEffect(() => {
+    if (!settings) return;
+    setAge(settings.age);
+    setWeight(settings.weight);
+    setHeight(settings.height);
+    setActivityLevel(settings.activityLevel);
+    setGoal(settings.goal);
+    setWorkoutsPerWeek(settings.workoutsPerWeek);
+    setGender(settings.gender);
+    setCalories(settings.calories);
+    setWater(settings.water);
+    setMacros({ protein: settings.protein, fat: settings.fat, carbs: settings.carbs });
+  }, [settings]);
 
   // Опции для Picker
   const ageOptions = Array.from({ length: 83 }, (_, i) => ({ label: `${i + 18}`, value: i + 18 }));
@@ -39,10 +56,15 @@ export default function SettingsModal({ visible, onClose }) {
 
   // Функция для пересчета всех показателей
   const recalc = () => {
-    const settings = { age, weight, height, activityLevel, goal, workoutsPerWeek, gender };
-    setCalories(calculateDailyCalories(settings));
-    setWater(calculateWater(settings));
-    setMacros(calculateMacros(settings));
+    const newSettings = { age, weight, height, activityLevel, goal, workoutsPerWeek, gender };
+    const cals = calculateDailyCalories(newSettings);
+    const waterV = calculateWater(newSettings);
+    const macrosRes = calculateMacros({ calories: cals });
+    setCalories(cals);
+    setWater(waterV);
+    setMacros(macrosRes);
+    // Обновляем глобальные настройки и сохраняем
+    setSettings({ ...newSettings, calories: cals, water: waterV, ...macrosRes });
   };
 
   // Пересчет при изменении любой настройки

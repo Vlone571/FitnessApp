@@ -6,7 +6,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { ProgressChart } from 'react-native-chart-kit';
 import styles from './Activity.styles';
 import AddModal from './AddModal';
-import { defaultSettings } from '../../src/userSettings';
 import { useFood } from '../../src/FoodContext';
 
 /* ===== ЛОКАЛИЗАЦИЯ ===== */
@@ -41,7 +40,7 @@ const calendarTheme = {
 
 export default function Activity() {
   const today = new Date().toISOString().split('T')[0];
-  const { data, addEntry, removeEntry } = useFood();
+  const { data, addEntry, removeEntry, settings } = useFood();
   const [selectedDate, setSelectedDate] = useState(today);
   const [calendarMode, setCalendarMode] = useState('week'); // week | month
   const [viewMode, setViewMode] = useState('list'); // list | pie
@@ -62,9 +61,9 @@ export default function Activity() {
   const dataMacros = {
     labels: ['Белки', 'Жиры', 'Углеводы'],
     data: [
-      Math.min(totalMacros.protein / defaultSettings.protein, 1),
-      Math.min(totalMacros.fat / defaultSettings.fat, 1),
-      Math.min(totalMacros.carbs / defaultSettings.carbs, 1),
+      Math.min(totalMacros.protein / ((settings && settings.protein) || 138), 1),
+      Math.min(totalMacros.fat / ((settings && settings.fat) || 76), 1),
+      Math.min(totalMacros.carbs / ((settings && settings.carbs) || 378), 1),
     ], // числа от 0 до 1
     colors: ['#22C55E', '#F59E0B', '#3B82F6']
   };
@@ -170,7 +169,7 @@ export default function Activity() {
           <View style={[styles.summaryContainer, { marginTop: calendarMode === 'month' ? '0' : '16' }]}>
             <View>
               <Text style={styles.summaryLabel}>Всего за день</Text>
-              <Text style={styles.summaryValue}>{totalCalories} / {defaultSettings.calories} kcal</Text>
+              <Text style={styles.summaryValue}>{totalCalories} / {(settings && settings.calories) || 2751} kcal</Text>
             </View>
 
             <View style={styles.tabBarButtons}>
@@ -242,7 +241,7 @@ export default function Activity() {
                         <View style={{ width: 12, height: 12, backgroundColor: '#22C55E', borderRadius: 6, marginBottom: 4 }} />
                         <Text style={{ fontSize: 16, color: '#E5E7EB' }}>Белки</Text>
                         <Text style={{ fontSize: 12, color: '#E5E7EB' }}>
-                          {totalMacros.protein}/{defaultSettings.protein}
+                          {totalMacros.protein}/{(settings && settings.protein) || 138}
                         </Text>
                       </View>
 
@@ -250,7 +249,7 @@ export default function Activity() {
                         <View style={{ width: 12, height: 12, backgroundColor: '#F59E0B', borderRadius: 6, marginBottom: 4 }} />
                         <Text style={{ fontSize: 16, color: '#E5E7EB' }}>Жиры</Text>
                         <Text style={{ fontSize: 12, color: '#E5E7EB' }}>
-                          {totalMacros.fat}/{defaultSettings.fat}
+                          {totalMacros.fat}/{(settings && settings.fat) || 76}
                         </Text>
                       </View>
 
@@ -258,7 +257,7 @@ export default function Activity() {
                         <View style={{ width: 12, height: 12, backgroundColor: '#3B82F6', borderRadius: 6, marginBottom: 4 }} />
                         <Text style={{ fontSize: 16, color: '#E5E7EB' }}>Углеводы</Text>
                         <Text style={{ fontSize: 12, color: '#E5E7EB' }}>
-                          {totalMacros.carbs}/{defaultSettings.carbs}
+                          {totalMacros.carbs}/{(settings && settings.carbs) || 378}
                         </Text>
                       </View>
                     </View>

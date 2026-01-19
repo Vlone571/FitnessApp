@@ -5,7 +5,6 @@ import styles from './Home.styles';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import SettingsModal from './settingsModal';
-import { defaultSettings } from '../../src/userSettings';
 import { useFood } from '../../src/FoodContext';
 
 export default function Home() {
@@ -24,14 +23,15 @@ export default function Home() {
 
   const [waterDrank, setWaterDrank] = useState(1200);
 
-  const waterGoal = defaultSettings.water; // мл
+  const { data, settings } = useFood();
+  const waterGoal = (settings && settings.water) || 2400; // мл
   const waterPerCup = 250;
   const totalCups = Math.ceil(waterGoal / waterPerCup);
   const filledCups = Math.min(totalCups, Math.ceil(waterDrank / waterPerCup));
 
   const handleAddWater = () => setWaterDrank(prev => Math.min(prev + waterPerCup, waterGoal));
   const handleRemoveWater = () => setWaterDrank(prev => Math.max(prev - waterPerCup, 0));
-  const { data } = useFood(); // получаем все данные
+  // получаем все данные
   const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
   const todayEntries = data[today] || []; // записи за сегодня
 
@@ -47,11 +47,11 @@ export default function Home() {
     { protein: 0, fat: 0, carbs: 0 }
   );
 
-  // БЖУ из defaultSettings
+  // БЖУ из настроек
   const macros = [
-    { key: 'protein', label: 'Белки', color: '#22C55E', current: 0, target: defaultSettings.protein },
-    { key: 'fat', label: 'Жиры', color: '#F59E0B', current: 0, target: defaultSettings.fat },
-    { key: 'carbs', label: 'Углеводы', color: '#3B82F6', current: 0, target: defaultSettings.carbs },
+    { key: 'protein', label: 'Белки', color: '#22C55E', current: 0, target: (settings && settings.protein) || 138 },
+    { key: 'fat', label: 'Жиры', color: '#F59E0B', current: 0, target: (settings && settings.fat) || 76 },
+    { key: 'carbs', label: 'Углеводы', color: '#3B82F6', current: 0, target: (settings && settings.carbs) || 378 },
   ];
 
   return (
@@ -70,7 +70,7 @@ export default function Home() {
         <View style={styles.caloriesCard}>
           <Text style={styles.label}>Калории</Text>
           <Text style={styles.calories}>
-            {totalCalories} / {defaultSettings.calories} kcal
+            {totalCalories} / {(settings && settings.calories) || 2751} kcal
           </Text>
         </View>
 
