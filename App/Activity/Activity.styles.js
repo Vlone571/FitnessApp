@@ -58,18 +58,17 @@ export default StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     marginTop: 16,
-
   },
 
   summaryLabel: {
     color: '#94A3B8',
-    fontSize: 14,
+    fontSize: 18,
     fontWeight: '500',
   },
 
   summaryValue: {
     color: '#22C55E',
-    fontSize: 32,
+    fontSize: 26,
     fontWeight: '700',
     marginTop: 4,
   },
@@ -113,6 +112,7 @@ export default StyleSheet.create({
 
   /* ===== Список ===== */
   list: {
+    marginTop: 10,
     paddingHorizontal: 16,
     paddingTop: 5,
   },
@@ -139,7 +139,10 @@ export default StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
   },
-
+  macroText: {
+    fontSize: 12,
+    color: '#E5E7EB',
+  },
   cardCalories: {
     color: '#94A3B8',
     marginTop: 4,
@@ -151,7 +154,7 @@ export default StyleSheet.create({
     marginTop: 32,
     fontSize: 16,
   },
-
+  /* 8 */
   pieContainer: {
     flex: 1,
     justifyContent: 'center',

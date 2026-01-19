@@ -90,9 +90,31 @@ export default StyleSheet.create({
   /* Вода */
   waterContainer: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'center',
     marginVertical: 16,
+    gap: 8,
+    backgroundColor: '#1E293B',
+    borderRadius: 16,
+    padding: 16,
   },
+
+  cup: {
+    width: 50,
+    height: 50,
+    margin: 4,
+    borderWidth: 2,
+    borderColor: '#22C55E',
+    borderRadius: 6,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'transparent',
+  },
+
+  cupFilled: {
+    backgroundColor: '#22C55E',
+  },
+
   waterWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -103,61 +125,13 @@ export default StyleSheet.create({
     paddingLeft: 8,
     height: 56,
   },
-  cup: {
-    width: 40,
-    height: 50,
-    marginHorizontal: 4,
-    borderWidth: 2,
-    borderColor: '#22C55E',
-    borderRadius: 6,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'transparent',
-  },
-  cupFilled: {
-    backgroundColor: '#22C55E',
-  },
+
   waterText: {
     marginTop: 4,
     fontSize: 18,
     fontWeight: '600',
-    color: '#22C55E', // акцентный цвет воды
+    color: '#22C55E',
     textAlign: 'left',
   },
-  /* Вес */
-  weightContainer: {
-    justifyContent: 'space-between',
-    backgroundColor: '#1E293B',
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 24,
-  },
-  weightLabel: {
-    fontSize: 24,
-    color: '#94A3B8',
-  },
-  changeWeight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between'
-  },
-  currentWeight: {
-    fontSize: 28,
-    color: '#22C55E',
-    fontWeight: '700',
 
-  },
-  weightGoal: {
-    fontSize: 18,
-    color: '#64748B',
-    marginTop: 4,
-  },
-  weightButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#22C55E',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
 })

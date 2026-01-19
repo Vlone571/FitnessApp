@@ -23,6 +23,9 @@ const MEAL_TYPES = [
 export default function AddModal({ visible, onClose, date, onAddEntry }) {
   const [selectedMeal, setSelectedMeal] = useState(null);
   const [calories, setCalories] = useState('');
+  const [protein, setProtein] = useState('');
+  const [fat, setFat] = useState('');
+  const [carbs, setCarbs] = useState('');
 
   const handleAdd = () => {
     if (!selectedMeal || !calories) return;
@@ -32,17 +35,21 @@ export default function AddModal({ visible, onClose, date, onAddEntry }) {
       type: selectedMeal.type,
       color: selectedMeal.color,
       calories: Number(calories),
+      protein: Number(protein) || 0,
+      fat: Number(fat) || 0,
+      carbs: Number(carbs) || 0,
       date,
     };
-
     onAddEntry?.(newEntry);
-
-    // Сброс состояния
     setSelectedMeal(null);
     setCalories('');
+    setProtein('');
+    setFat('');
+    setCarbs('');
 
     onClose();
   };
+
 
   return (
     <Modal visible={visible} transparent animationType="fade">
@@ -92,6 +99,32 @@ export default function AddModal({ visible, onClose, date, onAddEntry }) {
               placeholderTextColor="#94A3B8"
               value={calories}
               onChangeText={setCalories}
+              keyboardType="numeric"
+              style={styles.input}
+            />
+            <TextInput
+              placeholder="Белки (г)"
+              placeholderTextColor="#94A3B8"
+              value={protein}
+              onChangeText={setProtein}
+              keyboardType="numeric"
+              style={styles.input}
+            />
+
+            <TextInput
+              placeholder="Жиры (г)"
+              placeholderTextColor="#94A3B8"
+              value={fat}
+              onChangeText={setFat}
+              keyboardType="numeric"
+              style={styles.input}
+            />
+
+            <TextInput
+              placeholder="Углеводы (г)"
+              placeholderTextColor="#94A3B8"
+              value={carbs}
+              onChangeText={setCarbs}
               keyboardType="numeric"
               style={styles.input}
             />

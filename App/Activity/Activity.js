@@ -1,24 +1,12 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  FlatList,
-  TouchableOpacity,
-  StatusBar,
-  Alert,
-  Dimensions
-} from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, StatusBar, Alert, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import {
-  Calendar,
-  WeekCalendar,
-  CalendarProvider,
-  LocaleConfig,
-} from 'react-native-calendars';
+import { Calendar, WeekCalendar, CalendarProvider, LocaleConfig, } from 'react-native-calendars';
 import { Ionicons } from '@expo/vector-icons';
 import { ProgressChart } from 'react-native-chart-kit';
 import styles from './Activity.styles';
 import AddModal from './AddModal';
+import { defaultSettings } from '../../src/userSettings';
 
 /* ===== ЛОКАЛИЗАЦИЯ ===== */
 LocaleConfig.locales['ru'] = {
@@ -36,11 +24,11 @@ LocaleConfig.defaultLocale = 'ru';
 
 /* ===== MOCK DATA ===== */
 const DATA = {
-  '2026-01-18': [
+  '2026-01-19': [
     { id: '1', type: 'Завтрак', color: '#22C55E', calories: 450 },
     { id: '2', type: 'Обед', color: '#3B82F6', calories: 720 },
   ],
-  '2026-01-17': [
+  '2026-01-20': [
     { id: '1', type: 'Ужин', color: '#F59E0B', calories: 600 },
   ],
 };
@@ -85,7 +73,11 @@ export default function Activity() {
 
   const dataMacros = {
     labels: ['Белки', 'Жиры', 'Углеводы'],
-    data: [0.4, 0.3, 0.3],
+    data: [
+      totalMacros.protein / defaultSettings.protein || 0,
+      totalMacros.fat / defaultSettings.fat || 0,
+      totalMacros.carbs / defaultSettings.carbs || 0
+    ], // числа от 0 до 1
     colors: ['#22C55E', '#F59E0B', '#3B82F6']
   };
   const chartConfig = {
@@ -136,6 +128,11 @@ export default function Activity() {
       <View>
         <Text style={styles.cardTitle}>{item.type}</Text>
         <Text style={styles.cardCalories}>{item.calories} kcal</Text>
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
+          <Text style={styles.macroText}>Белки: {item.protein || 0} г</Text>
+          <Text style={styles.macroText}>Жиры: {item.fat || 0} г</Text>
+          <Text style={styles.macroText}>Углеводы: {item.carbs || 0} г</Text>
+        </View>
       </View>
     </TouchableOpacity>
   );
@@ -194,7 +191,7 @@ export default function Activity() {
           <View style={[styles.summaryContainer, { marginTop: calendarMode === 'month' ? '0' : '16' }]}>
             <View>
               <Text style={styles.summaryLabel}>Всего за день</Text>
-              <Text style={styles.summaryValue}>{totalCalories} kcal</Text>
+              <Text style={styles.summaryValue}>{totalCalories} / {defaultSettings.calories} kcal</Text>
             </View>
 
             <View style={styles.tabBarButtons}>
@@ -265,19 +262,19 @@ export default function Activity() {
                       <View style={{ alignItems: 'center', marginHorizontal: 15 }}>
                         <View style={{ width: 12, height: 12, backgroundColor: '#22C55E', borderRadius: 6, marginBottom: 4 }} />
                         <Text style={{ fontSize: 16, color: '#E5E7EB' }}>Белки</Text>
-                        <Text style={{ fontSize: 12, color: '#E5E7EB' }}>20/40</Text>
+                        <Text style={{ fontSize: 12, color: '#E5E7EB' }}>20/{defaultSettings.protein}</Text>
                       </View>
 
                       <View style={{ alignItems: 'center', }}>
                         <View style={{ width: 12, height: 12, backgroundColor: '#F59E0B', borderRadius: 6, marginBottom: 4 }} />
                         <Text style={{ fontSize: 16, color: '#E5E7EB' }}>Жиры</Text>
-                        <Text style={{ fontSize: 12, color: '#E5E7EB' }}>20/40</Text>
+                        <Text style={{ fontSize: 12, color: '#E5E7EB' }}>20/{defaultSettings.fat}</Text>
                       </View>
 
                       <View style={{ alignItems: 'center', }}>
                         <View style={{ width: 12, height: 12, backgroundColor: '#3B82F6', borderRadius: 6, marginBottom: 4 }} />
                         <Text style={{ fontSize: 16, color: '#E5E7EB' }}>Углеводы</Text>
-                        <Text style={{ fontSize: 12, color: '#E5E7EB' }}>20/40</Text>
+                        <Text style={{ fontSize: 12, color: '#E5E7EB' }}>20/{defaultSettings.carbs}</Text>
                       </View>
                     </View>
                   )}

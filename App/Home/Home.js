@@ -4,58 +4,47 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import styles from './Home.styles';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-
-const macros = [
-  { key: 'protein', label: 'Белки', color: '#22C55E', current: 60, target: 120 },
-  { key: 'fat', label: 'Жиры', color: '#F59E0B', current: 45, target: 80 },
-  { key: 'carbs', label: 'Углеводы', color: '#3B82F6', current: 180, target: 250 },
-];
-
-const getFormattedDate = () => {
-  const date = new Date();
-  const day = date.getDate();
-  const monthNames = [
-    'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
-    'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
-  ];
-  const month = monthNames[date.getMonth()];
-  return `${day} ${month}`;
-};
+import SettingsModal from './settingsModal';
+import { defaultSettings } from '../../src/userSettings';
 
 export default function Home() {
-  const todayFormatted = getFormattedDate();
+  const todayFormatted = (() => {
+    const date = new Date();
+    const day = date.getDate();
+    const monthNames = [
+      'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+      'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
+    ];
+    const month = monthNames[date.getMonth()];
+    return `${day} ${month}`;
+  })();
 
-  const waterGoal = 2000; // мл
-  const waterPerCup = 250; // мл
+  const [isModalVisible, setModalVisible] = useState(false);
+
   const [waterDrank, setWaterDrank] = useState(1200);
-  const [weight, setWeight] = useState(80.1); // текущий вес
 
+  const waterGoal = defaultSettings.water; // мл
+  const waterPerCup = 250;
   const totalCups = Math.ceil(waterGoal / waterPerCup);
-  const filledCups = Math.floor(waterDrank / waterPerCup);
+  const filledCups = Math.min(totalCups, Math.ceil(waterDrank / waterPerCup));
 
-  const handleAddWater = () => {
-    setWaterDrank(prev => Math.min(prev + waterPerCup, waterGoal));
-  };
+  const handleAddWater = () => setWaterDrank(prev => Math.min(prev + waterPerCup, waterGoal));
+  const handleRemoveWater = () => setWaterDrank(prev => Math.max(prev - waterPerCup, 0));
 
-  const handleRemoveWater = () => {
-    setWaterDrank(prev => Math.max(prev - waterPerCup, 0));
-  };
-  const goalWeight = 75.0; // цель
+  // БЖУ из defaultSettings
+  const macros = [
+    { key: 'protein', label: 'Белки', color: '#22C55E', current: 0, target: defaultSettings.protein },
+    { key: 'fat', label: 'Жиры', color: '#F59E0B', current: 0, target: defaultSettings.fat },
+    { key: 'carbs', label: 'Углеводы', color: '#3B82F6', current: 0, target: defaultSettings.carbs },
+  ];
 
-  const increaseWeight = () => {
-    setWeight(prev => +(prev + 0.1).toFixed(1)); // увеличиваем на 0.1 кг
-  };
-
-  const decreaseWeight = () => {
-    setWeight(prev => +(prev - 0.1).toFixed(1)); // уменьшаем на 0.1 кг
-  };
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
         {/* Профиль */}
         <View style={styles.profile}>
           <Text style={styles.sub}>Сегодня · {todayFormatted}</Text>
-          <TouchableOpacity style={styles.tabButton}>
+          <TouchableOpacity style={styles.tabButton} onPress={() => setModalVisible(true)}>
             <Ionicons name="settings" size={24} color="black" />
           </TouchableOpacity>
         </View>
@@ -63,7 +52,9 @@ export default function Home() {
         {/* Калории */}
         <View style={styles.caloriesCard}>
           <Text style={styles.label}>Калории</Text>
-          <Text style={styles.calories}>1450 / 2000 kcal</Text>
+          <Text style={styles.calories}>
+            0 / {defaultSettings.calories} kcal
+          </Text>
         </View>
 
         {/* БЖУ */}
@@ -83,56 +74,40 @@ export default function Home() {
             );
           })}
         </View>
-      </View>
 
-      {/* Вода */}
-      <View style={[styles.profile, { marginBottom: 12, marginTop: 12 }]}>
-        <View>
-          <Text style={styles.sub}>Потребление воды </Text>
-          <Text style={styles.waterText}>{waterDrank} / {waterGoal} мл</Text>
-        </View>
-        <View style={styles.waterWrapper}>
-          <TouchableOpacity style={styles.tabButton} onPress={handleRemoveWater}>
-            <Ionicons name="remove" size={24} color="black" />
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.tabButton} onPress={handleAddWater}>
-            <Ionicons name="add" size={24} color="black" />
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {/* Стаканы */}
-      <View style={styles.waterContainer}>
-        {Array.from({ length: totalCups }).map((_, index) => (
-          <View
-            key={index}
-            style={[styles.cup, index < filledCups && styles.cupFilled]}
-          >
-            <MaterialCommunityIcons
-              name="cup-outline"
-              size={24}
-              color={index < filledCups ? '#ffffff' : '#22C55E'}
-            />
+        {/* Вода */}
+        <View style={[styles.profile, { marginBottom: 12, marginTop: 12 }]}>
+          <View>
+            <Text style={styles.sub}>Потребление воды </Text>
+            <Text style={styles.waterText}>{waterDrank} / {waterGoal} мл</Text>
           </View>
-        ))}
-      </View>
-      <Text>Измерения Тела</Text>
-      <View style={styles.weightContainer}>
-        <Text style={styles.weightLabel}>Вес</Text>
-        <View style={styles.changeWeight}>
-          <Text style={styles.currentWeight}>{weight.toFixed(1)}кг</Text>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <TouchableOpacity style={styles.weightButton} onPress={decreaseWeight}>
+          <View style={styles.waterWrapper}>
+            <TouchableOpacity style={styles.tabButton} onPress={handleRemoveWater}>
               <Ionicons name="remove" size={24} color="black" />
             </TouchableOpacity>
-            <TouchableOpacity style={styles.weightButton} onPress={increaseWeight}>
+            <TouchableOpacity style={styles.tabButton} onPress={handleAddWater}>
               <Ionicons name="add" size={24} color="black" />
             </TouchableOpacity>
           </View>
         </View>
-        <Text style={styles.weightGoal}>Цель: 75,0 кг</Text>
-      </View>
 
+        {/* Стаканы */}
+        <View style={styles.waterContainer}>
+          {Array.from({ length: totalCups }).map((_, index) => (
+            <View
+              key={index}
+              style={[styles.cup, index < filledCups && styles.cupFilled]}
+            >
+              <MaterialCommunityIcons
+                name="cup-outline"
+                size={24}
+                color={index < filledCups ? '#ffffff' : '#22C55E'}
+              />
+            </View>
+          ))}
+        </View>
+        <SettingsModal visible={isModalVisible} onClose={() => setModalVisible(false)} />
+      </View>
     </SafeAreaView>
   );
 }
