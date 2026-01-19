@@ -76,22 +76,26 @@ export default function Activity() {
     color: (opacity = 1) => `rgba(34, 197, 94, ${opacity})`, // основной цвет
     strokeWidth: 12,
   };
-  // Добавление новой записи
+
   const handleAddEntry = (entry) => {
-    addEntry(selectedDate, entry); // добавляем через контекст
+    addEntry(selectedDate, entry);
   };
 
-  // Подтверждение удаления записи
   const confirmDelete = (item) => {
     Alert.alert(
       'Удалить запись',
       `Вы уверены, что хотите удалить ${item.type}?`,
       [
         { text: 'Отмена', style: 'cancel' },
-        { text: 'Удалить', style: 'destructive', onPress: () => removeEntry(selectedDate, item.id) },
+        {
+          text: 'Удалить',
+          style: 'destructive',
+          onPress: () => removeEntry(selectedDate, item.id),
+        },
       ]
     );
   };
+
 
   // renderItem для FlatList
   const renderEntry = ({ item }) => (
