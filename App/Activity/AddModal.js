@@ -132,12 +132,10 @@ export default function AddModal({ visible, onClose, date, onAddEntry }) {
             {/* Кнопки */}
             <View style={styles.buttonRow}>
               <TouchableOpacity style={styles.cancelButton} onPress={onClose}>
-                <Ionicons name="close" size={20} color="#E5E7EB" />
                 <Text style={styles.buttonText}>Отмена</Text>
               </TouchableOpacity>
 
               <TouchableOpacity style={styles.addButton} onPress={handleAdd}>
-                <Ionicons name="checkmark" size={20} color="#020617" />
                 <Text style={styles.buttonTextAdd}>Добавить</Text>
               </TouchableOpacity>
             </View>

@@ -6,6 +6,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import SettingsModal from './settingsModal';
 import { defaultSettings } from '../../src/userSettings';
+import { useFood } from '../../src/FoodContext';
 
 export default function Home() {
   const todayFormatted = (() => {
@@ -30,6 +31,21 @@ export default function Home() {
 
   const handleAddWater = () => setWaterDrank(prev => Math.min(prev + waterPerCup, waterGoal));
   const handleRemoveWater = () => setWaterDrank(prev => Math.max(prev - waterPerCup, 0));
+  const { data } = useFood(); // получаем все данные
+  const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+  const todayEntries = data[today] || []; // записи за сегодня
+
+  // Считаем калории и макросы
+  const totalCalories = todayEntries.reduce((sum, item) => sum + (item.calories || 0), 0);
+  const totalMacros = todayEntries.reduce(
+    (acc, item) => {
+      acc.protein += item.protein || 0;
+      acc.fat += item.fat || 0;
+      acc.carbs += item.carbs || 0;
+      return acc;
+    },
+    { protein: 0, fat: 0, carbs: 0 }
+  );
 
   // БЖУ из defaultSettings
   const macros = [
@@ -50,22 +66,24 @@ export default function Home() {
         </View>
 
         {/* Калории */}
+        {/* Калории */}
         <View style={styles.caloriesCard}>
           <Text style={styles.label}>Калории</Text>
           <Text style={styles.calories}>
-            0 / {defaultSettings.calories} kcal
+            {totalCalories} / {defaultSettings.calories} kcal
           </Text>
         </View>
 
         {/* БЖУ */}
         <View style={styles.macrosContainer}>
           {macros.map(macro => {
-            const percent = Math.min(macro.current / macro.target, 1) * 100;
+            const current = totalMacros[macro.key] || 0;
+            const percent = Math.min(current / macro.target, 1) * 100;
             return (
               <View key={macro.key} style={styles.macroBlock}>
                 <View style={styles.macroHeader}>
                   <Text style={styles.macroTitle}>{macro.label}</Text>
-                  <Text style={styles.macroNumbers}>{macro.current} / {macro.target} г</Text>
+                  <Text style={styles.macroNumbers}>{current} / {macro.target} г</Text>
                 </View>
                 <View style={styles.progressBackground}>
                   <View style={[styles.progressFill, { width: `${percent}%`, backgroundColor: macro.color }]} />
@@ -74,6 +92,7 @@ export default function Home() {
             );
           })}
         </View>
+
 
         {/* Вода */}
         <View style={[styles.profile, { marginBottom: 12, marginTop: 12 }]}>

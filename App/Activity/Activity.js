@@ -7,6 +7,7 @@ import { ProgressChart } from 'react-native-chart-kit';
 import styles from './Activity.styles';
 import AddModal from './AddModal';
 import { defaultSettings } from '../../src/userSettings';
+import { useFood } from '../../src/FoodContext';
 
 /* ===== ЛОКАЛИЗАЦИЯ ===== */
 LocaleConfig.locales['ru'] = {
@@ -21,17 +22,6 @@ LocaleConfig.locales['ru'] = {
   dayNamesShort: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'],
 };
 LocaleConfig.defaultLocale = 'ru';
-
-/* ===== MOCK DATA ===== */
-const DATA = {
-  '2026-01-19': [
-    { id: '1', type: 'Завтрак', color: '#22C55E', calories: 450 },
-    { id: '2', type: 'Обед', color: '#3B82F6', calories: 720 },
-  ],
-  '2026-01-20': [
-    { id: '1', type: 'Ужин', color: '#F59E0B', calories: 600 },
-  ],
-};
 
 /* ===== THEME ===== */
 const calendarTheme = {
@@ -51,13 +41,11 @@ const calendarTheme = {
 
 export default function Activity() {
   const today = new Date().toISOString().split('T')[0];
-
+  const { data, addEntry, removeEntry } = useFood();
   const [selectedDate, setSelectedDate] = useState(today);
   const [calendarMode, setCalendarMode] = useState('week'); // week | month
   const [viewMode, setViewMode] = useState('list'); // list | pie
   const [isModalVisible, setModalVisible] = useState(false);
-  const [data, setData] = useState(DATA);
-
   const entries = data[selectedDate] || [];
   const totalCalories = entries.reduce((sum, item) => sum + item.calories, 0);
   const totalMacros = entries.reduce(
@@ -74,9 +62,9 @@ export default function Activity() {
   const dataMacros = {
     labels: ['Белки', 'Жиры', 'Углеводы'],
     data: [
-      totalMacros.protein / defaultSettings.protein || 0,
-      totalMacros.fat / defaultSettings.fat || 0,
-      totalMacros.carbs / defaultSettings.carbs || 0
+      Math.min(totalMacros.protein / defaultSettings.protein, 1),
+      Math.min(totalMacros.fat / defaultSettings.fat, 1),
+      Math.min(totalMacros.carbs / defaultSettings.carbs, 1),
     ], // числа от 0 до 1
     colors: ['#22C55E', '#F59E0B', '#3B82F6']
   };
@@ -90,11 +78,7 @@ export default function Activity() {
   };
   // Добавление новой записи
   const handleAddEntry = (entry) => {
-    const newEntry = { ...entry, id: Date.now().toString() };
-    setData((prev) => {
-      const prevEntries = prev[selectedDate] || [];
-      return { ...prev, [selectedDate]: [...prevEntries, newEntry] };
-    });
+    addEntry(selectedDate, entry); // добавляем через контекст
   };
 
   // Подтверждение удаления записи
@@ -104,16 +88,7 @@ export default function Activity() {
       `Вы уверены, что хотите удалить ${item.type}?`,
       [
         { text: 'Отмена', style: 'cancel' },
-        {
-          text: 'Удалить',
-          style: 'destructive',
-          onPress: () => {
-            setData((prev) => {
-              const updatedEntries = prev[selectedDate].filter(e => e.id !== item.id);
-              return { ...prev, [selectedDate]: updatedEntries };
-            });
-          },
-        },
+        { text: 'Удалить', style: 'destructive', onPress: () => removeEntry(selectedDate, item.id) },
       ]
     );
   };
@@ -262,22 +237,29 @@ export default function Activity() {
                       <View style={{ alignItems: 'center', marginHorizontal: 15 }}>
                         <View style={{ width: 12, height: 12, backgroundColor: '#22C55E', borderRadius: 6, marginBottom: 4 }} />
                         <Text style={{ fontSize: 16, color: '#E5E7EB' }}>Белки</Text>
-                        <Text style={{ fontSize: 12, color: '#E5E7EB' }}>20/{defaultSettings.protein}</Text>
+                        <Text style={{ fontSize: 12, color: '#E5E7EB' }}>
+                          {totalMacros.protein}/{defaultSettings.protein}
+                        </Text>
                       </View>
 
-                      <View style={{ alignItems: 'center', }}>
+                      <View style={{ alignItems: 'center' }}>
                         <View style={{ width: 12, height: 12, backgroundColor: '#F59E0B', borderRadius: 6, marginBottom: 4 }} />
                         <Text style={{ fontSize: 16, color: '#E5E7EB' }}>Жиры</Text>
-                        <Text style={{ fontSize: 12, color: '#E5E7EB' }}>20/{defaultSettings.fat}</Text>
+                        <Text style={{ fontSize: 12, color: '#E5E7EB' }}>
+                          {totalMacros.fat}/{defaultSettings.fat}
+                        </Text>
                       </View>
 
-                      <View style={{ alignItems: 'center', }}>
+                      <View style={{ alignItems: 'center' }}>
                         <View style={{ width: 12, height: 12, backgroundColor: '#3B82F6', borderRadius: 6, marginBottom: 4 }} />
                         <Text style={{ fontSize: 16, color: '#E5E7EB' }}>Углеводы</Text>
-                        <Text style={{ fontSize: 12, color: '#E5E7EB' }}>20/{defaultSettings.carbs}</Text>
+                        <Text style={{ fontSize: 12, color: '#E5E7EB' }}>
+                          {totalMacros.carbs}/{defaultSettings.carbs}
+                        </Text>
                       </View>
                     </View>
                   )}
+
                 </>
               ) : (
                 <Text style={styles.empty}>Нет данных для диаграммы</Text>
