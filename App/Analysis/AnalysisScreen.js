@@ -1,80 +1,110 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, Image } from 'react-native';
+import { useState, useEffect } from 'react';
+import { View, Text, TouchableOpacity, Image, Alert, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import ResultModal from './ResultModal';
 import styles from './AnalysisScreen.styles';
+import * as ImagePicker from 'expo-image-picker';
 
 export default function AnalysisScreen() {
-  const hasResult = true; // ⬅️ временно, для показа UI результата
+  const [resultVisible, setResultVisible] = useState(false);
+  const [imageUri, setImageUri] = useState(null);
 
+  useEffect(() => {
+    (async () => {
+      if (Platform.OS !== 'web') {
+        const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (status !== 'granted') {
+          console.log('Доступ к галерее не предоставлен');
+        }
+      }
+    })();
+  }, []);
+
+  const pickImage = async () => {
+    try {
+      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (status !== 'granted') {
+        Alert.alert('Нет доступа', 'Разрешите доступ к галерее в настройках');
+        return;
+      }
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsEditing: true,
+        quality: 0.9,
+      });
+
+      if (!result.canceled) {
+        // newest expo returns assets array
+        const uri = result.assets && result.assets[0] ? result.assets[0].uri : result.uri;
+        setImageUri(uri);
+      }
+    } catch (e) {
+      console.log('pickImage error', e);
+    }
+  };
+
+  const takePhoto = async () => {
+    try {
+      const { status } = await ImagePicker.requestCameraPermissionsAsync();
+      if (status !== 'granted') {
+        Alert.alert('Нет доступа', 'Разрешите доступ к камере в настройках');
+        return;
+      }
+
+      const result = await ImagePicker.launchCameraAsync({
+        allowsEditing: true,
+        quality: 0.9,
+      });
+
+      if (!result.canceled) {
+        const uri = result.assets && result.assets[0] ? result.assets[0].uri : result.uri;
+        setImageUri(uri);
+      }
+    } catch (e) {
+      console.log('takePhoto error', e);
+    }
+  };
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <View style={styles.container}>
-
-        {/* ===== Header ===== */}
-        <View style={styles.header}>
-          <Text style={styles.title}>Анализ еды</Text>
-          <Text style={styles.subtitle}>
-            Загрузите фото блюда — ИИ определит состав
-          </Text>
-        </View>
-
-        {/* ===== Upload Card ===== */}
-        <TouchableOpacity style={styles.uploadCard}>
-          <Ionicons name="camera-outline" size={36} color="#22C55E" />
-          <Text style={styles.uploadTitle}>Загрузить фото</Text>
-          <Text style={styles.uploadSubtitle}>
-            Сделайте фото или выберите из галереи
-          </Text>
-        </TouchableOpacity>
-
-        {/* ===== Preview ===== */}
-        <View style={styles.previewCard}>
-          <Image
-            source={{ uri: 'https://via.placeholder.com/300x200' }}
-            style={styles.previewImage}
-          />
-          <Text style={styles.previewLabel}>Фото блюда</Text>
-        </View>
-
-        {/* ===== Result ===== */}
-        {hasResult && (
-          <View style={styles.resultContainer}>
-            <Text style={styles.resultTitle}>Результат анализа</Text>
-
-            <View style={styles.foodRow}>
-              <Text style={styles.foodName}>Куриная грудка</Text>
-              <Text style={styles.foodWeight}>150 г</Text>
-            </View>
-
-            <View style={styles.macrosRow}>
-              <View style={styles.macroCard}>
-                <Text style={styles.macroValue}>31 г</Text>
-                <Text style={styles.macroLabel}>Белки</Text>
-              </View>
-              <View style={styles.macroCard}>
-                <Text style={styles.macroValue}>3 г</Text>
-                <Text style={styles.macroLabel}>Жиры</Text>
-              </View>
-              <View style={styles.macroCard}>
-                <Text style={styles.macroValue}>0 г</Text>
-                <Text style={styles.macroLabel}>Углеводы</Text>
-              </View>
-            </View>
-
-            <View style={styles.caloriesCard}>
-              <Text style={styles.caloriesLabel}>Калории</Text>
-              <Text style={styles.caloriesValue}>165 kcal</Text>
-            </View>
-
-            <TouchableOpacity style={styles.addButton}>
-              <Ionicons name="add" size={20} color="#020617" />
-              <Text style={styles.addButtonText}>Добавить в дневник</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-
+      {/* Голова */}
+      <View style={{ marginTop: 16 }}>
+        <Text style={styles.title}>Анализ еды</Text>
+        <Text style={styles.subtitle}>
+          Загрузите фото блюда — ИИ определит состав
+        </Text>
       </View>
+      {/* Фото */}
+      <View style={styles.previewCard}>
+        <Image
+          source={imageUri ? { uri: imageUri } : require('../../assets/Screenshot_30.jpg')}
+          resizeMode="contain"
+          style={styles.previewImage}
+        />
+        {/* Кнопки загрузки */}
+      </View>
+      <View style={styles.uploadCard}>
+        <View style={styles.uploadButtons}>
+          <TouchableOpacity style={styles.uploadIconButton} onPress={pickImage}>
+            <Ionicons name="image-outline" size={22} color="#22C55E" />
+            <Text style={styles.uploadIconText}>Галерея</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.uploadIconButton} onPress={takePhoto}>
+            <Ionicons name="camera-outline" size={22} color="#22C55E" />
+            <Text style={styles.uploadIconText}>Камера</Text>
+          </TouchableOpacity>
+        </View>
+
+        <TouchableOpacity style={styles.analysisButton} onPress={() => setResultVisible(true)}>
+          <Text style={styles.uploadSubtitle}>Анализировать</Text>
+        </TouchableOpacity>
+      </View>
+      <ResultModal
+        visible={resultVisible}
+        onClose={() => setResultVisible(false)}
+      />
     </SafeAreaView>
   );
 }

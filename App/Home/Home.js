@@ -55,7 +55,7 @@ export default function Home() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
+      <View>
         {/* Профиль */}
         <View style={styles.profile}>
           <Text style={styles.sub}>Сегодня · {todayFormatted}</Text>
@@ -64,7 +64,6 @@ export default function Home() {
           </TouchableOpacity>
         </View>
 
-        {/* Калории */}
         {/* Калории */}
         <View style={styles.caloriesCard}>
           <Text style={styles.label}>Калории</Text>
@@ -119,7 +118,7 @@ export default function Home() {
               <MaterialCommunityIcons
                 name="cup-outline"
                 size={24}
-                color={index < filledCups ? '#ffffff' : '#22C55E'}
+                color={index < filledCups ? 'black' : '#22C55E'}
               />
             </View>
           ))}

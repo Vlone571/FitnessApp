@@ -16,7 +16,7 @@
     "@react-navigation/native": "^7.1.19",
     "expo": "~54.0.20",
     "expo-blur": "^15.0.7",
-    "expo-image-picker": "^17.0.10",
+    "expo-image-picker": "~17.0.10",
     "expo-status-bar": "~3.0.8",
     "lodash": "^4.17.21",
     "react": "19.1.0",

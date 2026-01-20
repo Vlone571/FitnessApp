@@ -7,8 +7,6 @@ export default StyleSheet.create({
     paddingTop: 16,
     backgroundColor: '#020617',
   },
-  container: {
-  },
   /* ===== Профиль ===== */
   profile: {
     flexDirection: 'row',

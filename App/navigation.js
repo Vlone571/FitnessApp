@@ -27,10 +27,10 @@ export default function TabNavigator() {
         name="Activity"
         component={Activity}
         options={{
-          tabBarLabel: 'Статистика',
+          tabBarLabel: 'Дневник',
           tabBarIcon: ({ focused, color }) => (
             <View style={[styles.iconWrapper, focused && styles.iconFocused,]}>
-              <Ionicons name="stats-chart" size={22} color={focused ? '#020617' : color} />
+              <Ionicons name="book" size={22} color={focused ? '#020617' : color} />
             </View>
           ),
         }}
