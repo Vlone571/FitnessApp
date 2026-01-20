@@ -40,7 +40,7 @@ const calendarTheme = {
 
 export default function Activity() {
   const today = new Date().toISOString().split('T')[0];
-  const { data, addEntry, removeEntry, settings } = useFood();
+  const { data, addEntry, removeEntry, settings, getWater } = useFood();
   const [selectedDate, setSelectedDate] = useState(today);
   const [calendarMode, setCalendarMode] = useState('week'); // week | month
   const [viewMode, setViewMode] = useState('list'); // list | pie
@@ -57,6 +57,7 @@ export default function Activity() {
     { protein: 0, fat: 0, carbs: 0 }
   );
   const screenWidth = Dimensions.get("window").width;
+  const waterForSelectedDate = getWater(selectedDate) || 0;
 
   const dataMacros = {
     labels: ['Белки', 'Жиры', 'Углеводы'],
@@ -207,7 +208,12 @@ export default function Activity() {
               </TouchableOpacity>
             </View>
           </View>
-
+          {calendarMode !== 'month' && (
+            <View style={[styles.summaryContainer, { marginTop: 8 }]}>
+              <Text style={styles.summaryLabel}>Выпито воды</Text>
+              <Text style={styles.summaryValue}>{waterForSelectedDate} / {(settings && settings.water) || 2400} мл</Text>
+            </View>
+          )}
           {/* ===== Контент ===== */}
           {viewMode === 'list' ? (
             <View style={{ maxHeight: calendarMode === 'month' ? '33%' : '60%', flexGrow: 0 }}>
@@ -224,7 +230,7 @@ export default function Activity() {
               {entries.length > 0 ? (
                 <>
                   <ProgressChart
-                    data={dataMacros} // массив чисел от 0 до 1, например [0.4, 0.3, 0.3]
+                    data={dataMacros}
                     width={screenWidth}
                     height={320}
                     strokeWidth={32}

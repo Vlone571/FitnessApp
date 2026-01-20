@@ -4,7 +4,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 
 import Activity from './Activity/Activity';
-import Calculator from './Calculator/Calculator';
+import Analysis from './Analysis/AnalysisScreen';
 import Home from './Home/Home';
 
 import styles from './navigation.styles';
@@ -27,6 +27,18 @@ export default function TabNavigator() {
         name="Activity"
         component={Activity}
         options={{
+          tabBarLabel: 'Статистика',
+          tabBarIcon: ({ focused, color }) => (
+            <View style={[styles.iconWrapper, focused && styles.iconFocused,]}>
+              <Ionicons name="stats-chart" size={22} color={focused ? '#020617' : color} />
+            </View>
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Home"
+        component={Home}
+        options={{
           tabBarLabel: 'Активность',
           tabBarIcon: ({ focused, color }) => (
             <View style={[styles.iconWrapper, focused && styles.iconFocused,]}>
@@ -36,25 +48,13 @@ export default function TabNavigator() {
         }}
       />
       <Tab.Screen
-        name="Home"
-        component={Home}
+        name="Analysis"
+        component={Analysis}
         options={{
-          tabBarLabel: 'Главное',
+          tabBarLabel: 'Анализ фото',
           tabBarIcon: ({ focused, color }) => (
             <View style={[styles.iconWrapper, focused && styles.iconFocused,]}>
               <Ionicons name="search" size={22} color={focused ? '#020617' : color} />
-            </View>
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="Calculator"
-        component={Calculator}
-        options={{
-          tabBarLabel: 'Калькулятор',
-          tabBarIcon: ({ focused, color }) => (
-            <View style={[styles.iconWrapper, focused && styles.iconFocused,]}>
-              <Ionicons name="calculator" size={22} color={focused ? '#020617' : color} />
             </View>
           ),
         }}

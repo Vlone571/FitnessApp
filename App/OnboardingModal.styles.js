@@ -10,9 +10,9 @@ export default StyleSheet.create({
     left: 20,
     right: 20,
     top: 80,
-    bottom: 80,
-    backgroundColor: '#ffffff',
-    borderRadius: 12,
+    bottom: 100,
+    backgroundColor: '#020617',
+    borderRadius: 24,
     padding: 16,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
@@ -22,32 +22,35 @@ export default StyleSheet.create({
   },
   header: {
     flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
     marginBottom: 8,
   },
   title: {
-    fontSize: 20,
+    fontSize: 24,
     fontWeight: '700',
+    color: '#94A3B8'
   },
   scrollContent: {
     paddingBottom: 24,
   },
   section: {
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    backgroundColor: '#1E293B',
+    borderRadius: 16,
+    padding: 17,
+    marginBottom: 16,
   },
+
   sectionTitle: {
-    fontSize: 16,
-    color: '#111',
+    fontSize: 14,
+    color: '#94A3B8',
+    alignSelf: 'center'
   },
+
   sectionDescription: {
-    fontSize: 15,
-    color: '#666',
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#E5E7EB',
   },
   saveButton: {
     marginTop: 20,

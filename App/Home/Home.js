@@ -21,18 +21,17 @@ export default function Home() {
 
   const [isModalVisible, setModalVisible] = useState(false);
 
-  const [waterDrank, setWaterDrank] = useState(1200);
-
-  const { data, settings } = useFood();
+  const { data, settings, addWater, removeWater, getWater } = useFood();
   const waterGoal = (settings && settings.water) || 2400; // мл
   const waterPerCup = 250;
+  const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+  const waterDrank = getWater(today) || 0;
   const totalCups = Math.ceil(waterGoal / waterPerCup);
   const filledCups = Math.min(totalCups, Math.ceil(waterDrank / waterPerCup));
 
-  const handleAddWater = () => setWaterDrank(prev => Math.min(prev + waterPerCup, waterGoal));
-  const handleRemoveWater = () => setWaterDrank(prev => Math.max(prev - waterPerCup, 0));
+  const handleAddWater = () => addWater(today, waterPerCup);
+  const handleRemoveWater = () => removeWater(today, waterPerCup);
   // получаем все данные
-  const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
   const todayEntries = data[today] || []; // записи за сегодня
 
   // Считаем калории и макросы

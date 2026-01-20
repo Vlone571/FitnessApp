@@ -27,6 +27,7 @@ export const FoodProvider = ({ children }) => {
   const STORAGE_KEY = '@food_data';
   const STORAGE_KEY_SETTINGS = '@food_settings';
   const STORAGE_KEY_FIRSTLAUNCH = '@first_launch_done';
+  const STORAGE_KEY_WATER = '@food_water';
 
   // Загрузка данных при старте приложения
   useEffect(() => {
@@ -82,6 +83,34 @@ export const FoodProvider = ({ children }) => {
     saveData();
   }, [data]);
 
+  // Вода по датам (ml)
+  const [waterData, setWaterData] = useState({});
+
+  // Загрузка воды при старте
+  useEffect(() => {
+    const loadWater = async () => {
+      try {
+        const json = await AsyncStorage.getItem(STORAGE_KEY_WATER);
+        if (json) setWaterData(JSON.parse(json));
+      } catch (e) {
+        console.log('Ошибка загрузки воды', e);
+      }
+    };
+    loadWater();
+  }, []);
+
+  // Сохранение воды при изменении
+  useEffect(() => {
+    const saveWater = async () => {
+      try {
+        await AsyncStorage.setItem(STORAGE_KEY_WATER, JSON.stringify(waterData));
+      } catch (e) {
+        console.log('Ошибка сохранения воды', e);
+      }
+    };
+    saveWater();
+  }, [waterData]);
+
   // Сохранение настроек при изменении
   useEffect(() => {
     const saveSettings = async () => {
@@ -112,6 +141,30 @@ export const FoodProvider = ({ children }) => {
     setSettings(prev => ({ ...prev, ...patch }));
   };
 
+  // Вода: операции по дате
+  const getWater = (date) => {
+    return waterData[date] || 0;
+  };
+
+  const setWaterForDate = (date, value) => {
+    setWaterData(prev => ({ ...prev, [date]: value }));
+  };
+
+  const addWater = (date, amount) => {
+    setWaterData(prev => {
+      const prevVal = prev[date] || 0;
+      return { ...prev, [date]: prevVal + amount };
+    });
+  };
+
+  const removeWater = (date, amount) => {
+    setWaterData(prev => {
+      const prevVal = prev[date] || 0;
+      const next = Math.max(0, prevVal - amount);
+      return { ...prev, [date]: next };
+    });
+  };
+
   const markFirstLaunchDone = async () => {
     try {
       await AsyncStorage.setItem(STORAGE_KEY_FIRSTLAUNCH, 'true');
@@ -122,7 +175,21 @@ export const FoodProvider = ({ children }) => {
   };
 
   return (
-    <FoodContext.Provider value={{ data, addEntry, removeEntry, settings, updateSettings, setSettings: updateSettings, isFirstLaunch, markFirstLaunchDone }}>
+    <FoodContext.Provider value={{
+      data,
+      addEntry,
+      removeEntry,
+      settings,
+      updateSettings,
+      setSettings: updateSettings,
+      isFirstLaunch,
+      markFirstLaunchDone,
+      waterData,
+      getWater,
+      setWaterForDate,
+      addWater,
+      removeWater
+    }}>
       {children}
     </FoodContext.Provider>
   );

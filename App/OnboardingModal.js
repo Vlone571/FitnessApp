@@ -3,9 +3,9 @@ import { View, Text, Modal, TouchableOpacity, TouchableWithoutFeedback, ScrollVi
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import styles from './OnboardingModal.styles';
-import PickerModal from './PickerModal';
-import { useFood } from '../../src/FoodContext';
-import { calculateDailyCalories, calculateWater, calculateMacros } from '../../src/nutritionCalculator';
+import PickerModal from './Home/PickerModal';
+import { useFood } from '../src/FoodContext';
+import { calculateDailyCalories, calculateWater, calculateMacros } from '../src/nutritionCalculator';
 
 export default function OnboardingModal() {
   const { settings, updateSettings, isFirstLaunch, markFirstLaunchDone } = useFood();
@@ -76,7 +76,7 @@ export default function OnboardingModal() {
         </View>
 
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-          <Text style={{ fontSize: 18, marginBottom: 16 }}>Давай зададим твои стартовые настройки</Text>
+          <Text style={{ fontSize: 18, marginBottom: 16, color: '#94A3B8' }}>Давай зададим твои стартовые настройки</Text>
 
           {/* Поля как в SettingsModal */}
           <TouchableOpacity style={styles.section} onPress={() => setActivePicker('gender')}>
