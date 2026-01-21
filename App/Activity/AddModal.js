@@ -54,7 +54,6 @@ export default function AddModal({ visible, onClose, date, onAddEntry }) {
 
     onAddEntry?.(newEntry);
 
-    // reset
     setSelectedMeal(null);
     setCalories('');
     setProtein('');

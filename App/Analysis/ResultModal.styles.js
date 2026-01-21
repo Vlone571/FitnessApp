@@ -145,5 +145,10 @@ export default StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
   },
-
+  /*Пустой Анализ*/
+  emptyText: {
+    fontSize: 16,
+    color: '#94A3B8',
+    textAlign: 'center',
+  },
 });

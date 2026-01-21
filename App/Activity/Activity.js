@@ -65,7 +65,7 @@ export default function Activity() {
       Math.min(totalMacros.protein / ((settings && settings.protein) || 138), 1),
       Math.min(totalMacros.fat / ((settings && settings.fat) || 76), 1),
       Math.min(totalMacros.carbs / ((settings && settings.carbs) || 378), 1),
-    ], // числа от 0 до 1
+    ],
     colors: ['#22C55E', '#F59E0B', '#3B82F6']
   };
   const chartConfig = {
@@ -73,7 +73,7 @@ export default function Activity() {
     backgroundGradientTo: 'transparent',
     backgroundGradientFromOpacity: 0,
     backgroundGradientToOpacity: 0,
-    color: (opacity = 1) => `rgba(34, 197, 94, ${opacity})`, // основной цвет
+    color: (opacity = 1) => `rgba(34, 197, 94, ${opacity})`,
     strokeWidth: 12,
   };
 
@@ -105,8 +105,8 @@ export default function Activity() {
     >
       <View style={[styles.cardIndicator, { backgroundColor: item.color }]} />
       <View>
-        <Text style={styles.cardTitle}>{item.type}</Text>
-        <Text style={styles.cardCalories}>{item.calories} kcal</Text>
+        <Text style={styles.cardTitle}>{item.dish || item.name || item.type}</Text>
+        <Text style={styles.cardCalories}>{item.type} · {item.calories} kcal</Text>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
           <Text style={styles.macroText}>Белки: {item.protein || 0} г</Text>
           <Text style={styles.macroText}>Жиры: {item.fat || 0} г</Text>

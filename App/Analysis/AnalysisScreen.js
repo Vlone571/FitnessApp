@@ -3,12 +3,17 @@ import { View, Text, TouchableOpacity, Image, Alert, Platform } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import ResultModal from './ResultModal';
+import { useFood } from '../../src/FoodContext';
 import styles from './AnalysisScreen.styles';
 import * as ImagePicker from 'expo-image-picker';
 
 export default function AnalysisScreen() {
   const [resultVisible, setResultVisible] = useState(false);
   const [imageUri, setImageUri] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState(null);
+  const selectedDate = new Date().toISOString().split('T')[0];
+  const { addEntry } = useFood();
 
   useEffect(() => {
     (async () => {
@@ -36,7 +41,6 @@ export default function AnalysisScreen() {
       });
 
       if (!result.canceled) {
-        // newest expo returns assets array
         const uri = result.assets && result.assets[0] ? result.assets[0].uri : result.uri;
         setImageUri(uri);
       }
@@ -66,15 +70,58 @@ export default function AnalysisScreen() {
       console.log('takePhoto error', e);
     }
   };
+
+  // ================= Отправка фото на FastAPI =================
+  const analyzePhoto = async () => {
+    if (!imageUri) {
+      Alert.alert('Фото не выбрано', 'Сначала выберите фото для анализа');
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setResultVisible(true);
+
+      const formData = new FormData();
+      formData.append('image', {
+        uri: Platform.OS === 'ios' ? imageUri.replace('file://', '') : imageUri,
+        type: 'image/jpeg',
+        name: 'food.jpg',
+      });
+
+      const response = await fetch('http://192.168.0.103:8000/analyze-food', {
+        method: 'POST',
+        body: formData,
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.log('Server error text:', errorText);
+        throw new Error(`Ошибка сервера: ${response.status}`);
+      }
+
+      const data = await response.json();
+      setResult(data);
+    } catch (err) {
+      console.log('analyzePhoto error', err);
+      Alert.alert('Ошибка', 'Не удалось проанализировать фото');
+    } finally {
+      setLoading(false);
+    }
+  };
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      {/* Голова */}
+      {/* Заголовок */}
       <View style={{ marginTop: 16 }}>
         <Text style={styles.title}>Анализ еды</Text>
         <Text style={styles.subtitle}>
           Загрузите фото блюда — ИИ определит состав
         </Text>
       </View>
+
       {/* Фото */}
       <View style={styles.previewCard}>
         <Image
@@ -82,8 +129,9 @@ export default function AnalysisScreen() {
           resizeMode="contain"
           style={styles.previewImage}
         />
-        {/* Кнопки загрузки */}
       </View>
+
+      {/* Кнопки загрузки */}
       <View style={styles.uploadCard}>
         <View style={styles.uploadButtons}>
           <TouchableOpacity style={styles.uploadIconButton} onPress={pickImage}>
@@ -97,10 +145,11 @@ export default function AnalysisScreen() {
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity style={styles.analysisButton} onPress={() => setResultVisible(true)}>
+        <TouchableOpacity style={styles.analysisButton} onPress={analyzePhoto}>
           <Text style={styles.uploadSubtitle}>Анализировать</Text>
         </TouchableOpacity>
       </View>
+
       {/* Важно */}
       <View style={styles.warningCard}>
         <Ionicons name="alert-circle-outline" size={32} color="red" />
@@ -108,10 +157,16 @@ export default function AnalysisScreen() {
           ИИ не гарантирует точность измерений
         </Text>
       </View>
+
+      {/* Результат */}
       <ResultModal
         visible={resultVisible}
+        loading={loading}
+        result={result}
         onClose={() => setResultVisible(false)}
+        onAdd={(entry) => addEntry(selectedDate, entry)}
       />
+
     </SafeAreaView>
   );
 }
