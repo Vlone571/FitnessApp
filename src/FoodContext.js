@@ -58,7 +58,8 @@ export const FoodProvider = ({ children }) => {
   }, []);
 
   // Загрузка флага первого запуска
-  const [isFirstLaunch, setIsFirstLaunch] = useState(true);
+  // null = loading, true = first launch, false = not first
+  const [isFirstLaunch, setIsFirstLaunch] = useState(null);
   useEffect(() => {
     const loadFirst = async () => {
       try {
@@ -66,6 +67,7 @@ export const FoodProvider = ({ children }) => {
         setIsFirstLaunch(val !== 'true');
       } catch (e) {
         console.log('Ошибка загрузки флага первого запуска', e);
+        setIsFirstLaunch(false);
       }
     };
     loadFirst();

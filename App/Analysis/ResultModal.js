@@ -18,6 +18,18 @@ export default function ResultModal({
   onAdd,
 }) {
   const [selectedMeal, setSelectedMeal] = useState(null);
+  const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().split('T')[0]);
+
+  const changeDate = (days) => {
+    const d = new Date(selectedDate);
+    d.setDate(d.getDate() + days);
+    setSelectedDate(d.toISOString().split('T')[0]);
+  };
+
+  const formatDateDisplay = (iso) => {
+    const d = new Date(iso);
+    return d.toLocaleDateString();
+  };
 
   const handleAdd = () => {
     if (!result || !selectedMeal) return;
@@ -32,6 +44,7 @@ export default function ResultModal({
       carbs: result.carbs,
       weight: result.weight_grams,
       dish: result.dish,
+      date: selectedDate,
     };
 
     onAdd(entry);
@@ -56,8 +69,8 @@ export default function ResultModal({
           {loading && (
             <View style={{ paddingVertical: 40 }}>
               <ActivityIndicator size="large" />
-              <Text style={{ marginTop: 12, textAlign: 'center' }}>
-                Анализируем фото…
+              <Text style={[styles.resultTitle, { textAlign: 'center', marginTop: 16 }]}>
+                Анализируем фото
               </Text>
             </View>
           )}
@@ -65,6 +78,18 @@ export default function ResultModal({
           {/* ===== Result ===== */}
           {!loading && result && (
             <>
+              {/* Date selector */}
+              <View style={styles.dateSelector}>
+                <TouchableOpacity onPress={() => changeDate(-1)} style={{ padding: 8 }}>
+                  <Ionicons name="chevron-back-outline" size={32} color="#94A3B8" />
+                </TouchableOpacity>
+                <View style={{ paddingHorizontal: 12 }}>
+                  <Text style={{ color: '#E5E7EB', fontSize: 24 }}>{formatDateDisplay(selectedDate)}</Text>
+                </View>
+                <TouchableOpacity onPress={() => changeDate(1)} style={{ padding: 8 }}>
+                  <Ionicons name="chevron-forward-outline" size={32} color="#94A3B8" />
+                </TouchableOpacity>
+              </View>
               {/* Meal type */}
               <View style={styles.mealOptions}>
                 {MEAL_TYPES.map((meal) => (
@@ -146,7 +171,7 @@ export default function ResultModal({
 
           {/* ===== Empty ===== */}
           {!loading && !result && (
-            <Text style={styles.emptyText}>
+            <Text style={[styles.resultTitle, { textAlign: 'center', fontSize: 16 }]}>
               Нет данных для отображения
             </Text>
           )}

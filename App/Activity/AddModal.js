@@ -21,6 +21,7 @@ const MEAL_TYPES = [
 ];
 
 export default function AddModal({ visible, onClose, date, onAddEntry }) {
+  const [dish, setDish] = useState('');
   const [selectedMeal, setSelectedMeal] = useState(null);
   const [calories, setCalories] = useState('');
   const [protein, setProtein] = useState('');
@@ -31,6 +32,7 @@ export default function AddModal({ visible, onClose, date, onAddEntry }) {
   const validate = () => {
     if (!selectedMeal) return 'Выберите приём пищи';
     if (!calories || Number(calories) <= 0) return 'Введите количество калорий';
+    if (dish.trim().length === 0) return 'Введите название блюда';
     return '';
   };
 
@@ -45,6 +47,7 @@ export default function AddModal({ visible, onClose, date, onAddEntry }) {
       id: Date.now().toString(),
       type: selectedMeal.type,
       color: selectedMeal.color,
+      dish: dish.trim(),
       calories: Number(calories),
       protein: Number(protein) || 0,
       fat: Number(fat) || 0,
@@ -53,7 +56,7 @@ export default function AddModal({ visible, onClose, date, onAddEntry }) {
     };
 
     onAddEntry?.(newEntry);
-
+    setDish('');
     setSelectedMeal(null);
     setCalories('');
     setProtein('');
@@ -117,7 +120,17 @@ export default function AddModal({ visible, onClose, date, onAddEntry }) {
                 </TouchableOpacity>
               ))}
             </View>
-
+            <TextInput
+              placeholder="Блюдо"
+              placeholderTextColor="#94A3B8"
+              value={dish}
+              onChangeText={text => {
+                setDish(text);
+                setError('');
+              }}
+              keyboardType="default"
+              style={styles.input}
+            />
             <TextInput
               placeholder="Калории"
               placeholderTextColor="#94A3B8"

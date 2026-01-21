@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { View, Text, FlatList, TouchableOpacity, StatusBar, Alert, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Calendar, WeekCalendar, CalendarProvider, LocaleConfig, } from 'react-native-calendars';
@@ -95,7 +95,37 @@ export default function Activity() {
       ]
     );
   };
+  const markedDates = useMemo(() => {
+    let marked = {};
 
+    // 1. Проходим по всем датам, где есть записи
+    Object.keys(data).forEach((date) => {
+      const dayEntries = data[date] || [];
+      if (dayEntries.length === 0) return;
+
+      // Считаем калории за этот конкретный день
+      const dayCalories = dayEntries.reduce((sum, item) => sum + item.calories, 0);
+      const goalCalories = (settings && settings.calories) || 2751;
+
+      // Условие "закрытия" дня (например, набрано > 90% от нормы)
+      const isGoalReached = dayCalories >= goalCalories * 0.9;
+
+      marked[date] = {
+        marked: true, // показывать точку
+        dotColor: isGoalReached ? '#22C55E' : '#94A3B8', // Зеленая если закрыто, серая если просто активность
+      };
+    });
+
+    // 2. Добавляем стиль для выбранной даты (selected)
+    marked[selectedDate] = {
+      ...marked[selectedDate],
+      selected: true,
+      selectedColor: '#22C55E',
+      selectedTextColor: '#020617',
+    };
+
+    return marked;
+  }, [data, selectedDate, settings]);
 
   // renderItem для FlatList
   const renderEntry = ({ item }) => (
@@ -153,14 +183,15 @@ export default function Activity() {
             {calendarMode === 'month' ? (
               <Calendar
                 onDayPress={(day) => setSelectedDate(day.dateString)}
-                markedDates={{ [selectedDate]: { selected: true } }}
+                markedDates={markedDates}
                 theme={calendarTheme}
+                markingType={'dot'}
               />
             ) : (
               <WeekCalendar
                 firstDay={1}
                 onDayPress={(day) => setSelectedDate(day.dateString)}
-                markedDates={{ [selectedDate]: { selected: true } }}
+                markedDates={markedDates} // Используем нашу переменную
                 theme={calendarTheme}
               />
             )}

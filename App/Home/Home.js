@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, TouchableOpacity, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import styles from './Home.styles';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import SettingsModal from './settingsModal';
+import Congratulation from './Congratulation';
 import { useFood } from '../../src/FoodContext';
 
 export default function Home() {
@@ -28,6 +29,9 @@ export default function Home() {
   const waterDrank = getWater(today) || 0;
   const totalCups = Math.ceil(waterGoal / waterPerCup);
   const filledCups = Math.min(totalCups, Math.ceil(waterDrank / waterPerCup));
+  const [showDayCompleteModal, setShowDayCompleteModal] = useState(false);
+  const [dayAlreadyCompleted, setDayAlreadyCompleted] = useState(false);
+
 
   const handleAddWater = () => addWater(today, waterPerCup);
   const handleRemoveWater = () => removeWater(today, waterPerCup);
@@ -52,7 +56,25 @@ export default function Home() {
     { key: 'fat', label: 'Жиры', color: '#F59E0B', current: 0, target: (settings && settings.fat) || 76 },
     { key: 'carbs', label: 'Углеводы', color: '#3B82F6', current: 0, target: (settings && settings.carbs) || 378 },
   ];
+  const caloriesTarget = (settings && settings.calories) || 2751;
 
+  const caloriesDone = totalCalories >= caloriesTarget;
+
+  const macrosDone =
+    totalMacros.protein >= ((settings && settings.protein) || 138) &&
+    totalMacros.fat >= ((settings && settings.fat) || 76) &&
+    totalMacros.carbs >= ((settings && settings.carbs) || 378);
+
+  const waterDone = waterDrank >= waterGoal;
+
+  const dayClosed = caloriesDone && macrosDone && waterDone;
+
+  useEffect(() => {
+    if (dayClosed && !dayAlreadyCompleted) {
+      setShowDayCompleteModal(true);
+      setDayAlreadyCompleted(true);
+    }
+  }, [dayClosed]);
   return (
     <SafeAreaView style={styles.safeArea}>
       <View>
@@ -124,6 +146,8 @@ export default function Home() {
           ))}
         </View>
         <SettingsModal visible={isModalVisible} onClose={() => setModalVisible(false)} />
+        <Congratulation visible={showDayCompleteModal} onClose={() => setShowDayCompleteModal(false)} />
+
       </View>
     </SafeAreaView>
   );

@@ -164,7 +164,7 @@ export default function AnalysisScreen() {
         loading={loading}
         result={result}
         onClose={() => setResultVisible(false)}
-        onAdd={(entry) => addEntry(selectedDate, entry)}
+        onAdd={(entry) => addEntry(entry.date || selectedDate, entry)}
       />
 
     </SafeAreaView>

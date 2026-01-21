@@ -145,10 +145,13 @@ export default StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
   },
-  /*Пустой Анализ*/
-  emptyText: {
-    fontSize: 16,
-    color: '#94A3B8',
-    textAlign: 'center',
+  /* Дата селектор */
+  dateSelector: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+    backgroundColor: '#1E293B',
+    borderRadius: 12,
   },
 });

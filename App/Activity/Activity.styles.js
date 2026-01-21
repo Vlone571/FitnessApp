@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 export default StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#020617',
+    backgroundColor: '#020617'
   },
 
   container: {
@@ -112,9 +112,8 @@ export default StyleSheet.create({
 
   /* ===== Список ===== */
   list: {
-    marginTop: 10,
     paddingHorizontal: 16,
-    paddingTop: 5,
+    paddingTop: 10,
   },
 
   card: {
@@ -151,13 +150,14 @@ export default StyleSheet.create({
   empty: {
     textAlign: 'center',
     color: '#64748B',
-    marginTop: 32,
+    marginTop: 24,
     fontSize: 16,
   },
   /* 8 */
   pieContainer: {
     justifyContent: 'center',
     alignItems: 'center',
+    paddingTop: 10,
   },
   informationBar: {
     width: '80%',

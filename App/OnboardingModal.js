@@ -9,8 +9,7 @@ import { calculateDailyCalories, calculateWater, calculateMacros } from '../src/
 
 export default function OnboardingModal() {
   const { settings, updateSettings, isFirstLaunch, markFirstLaunchDone } = useFood();
-
-  if (!isFirstLaunch) return null;
+  if (isFirstLaunch !== true) return null;
 
   const [activePicker, setActivePicker] = useState(null);
 
