@@ -90,4 +90,20 @@ export default StyleSheet.create({
     fontWeight: '600',
     color: '#020617',
   },
+  /* ===== Warning ===== */
+  warningCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#1E293B',
+    padding: 14,
+    borderRadius: 20,
+    gap: 8,
+  },
+
+  warningText: {
+    color: '#94A3B8',
+    fontSize: 18,
+    fontWeight: '500',
+    flex: 1,
+  },
 });

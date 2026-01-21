@@ -22,15 +22,15 @@ export default StyleSheet.create({
   },
 
   modalTitle: {
-    fontSize: 18,
     fontWeight: '700',
-    color: '#E5E7EB',
+    fontSize: 24,
+    color: '#94A3B8',
     marginBottom: 8,
     textAlign: 'center',
   },
 
   modalDate: {
-    fontSize: 14,
+    fontSize: 16,
     color: '#94A3B8',
     textAlign: 'center',
     marginBottom: 16,
@@ -91,7 +91,7 @@ export default StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
     flex: 1,
-    marginLeft: 8,
+
     justifyContent: 'center',
   },
 
@@ -99,13 +99,18 @@ export default StyleSheet.create({
     color: '#E5E7EB',
     fontSize: 14,
     fontWeight: '600',
-    marginLeft: 6,
   },
 
   buttonTextAdd: {
     color: '#020617',
     fontSize: 14,
     fontWeight: '600',
-    marginLeft: 6,
+  },
+  errorText: {
+    color: '#EF4444',
+    fontSize: 16,
+    alignItems: 'center',
+    fontWeight: '500',
+    paddingLeft: 16,
   },
 });

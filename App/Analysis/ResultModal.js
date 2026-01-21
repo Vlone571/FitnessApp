@@ -1,9 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import styles from './ResultModal.styles';
-
+const MEAL_TYPES = [
+  { type: 'Завтрак', color: '#22C55E' },
+  { type: 'Обед', color: '#3B82F6' },
+  { type: 'Ужин', color: '#F59E0B' },
+  { type: 'Перекус', color: '#EF4444' },
+];
 export default function ResultModal({ visible, onClose }) {
+  const [selectedMeal, setSelectedMeal] = useState(null);
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.modalContainer}>
@@ -16,7 +22,35 @@ export default function ResultModal({ visible, onClose }) {
               <Ionicons name="close" size={24} color="#020617" />
             </TouchableOpacity>
           </View>
-
+          <View style={styles.mealOptions}>
+            {MEAL_TYPES.map((meal) => (
+              <TouchableOpacity
+                key={meal.type}
+                style={[
+                  styles.mealButton,
+                  {
+                    backgroundColor:
+                      selectedMeal?.type === meal.type
+                        ? meal.color
+                        : '#1E293B',
+                  },
+                ]}
+                onPress={() => setSelectedMeal(meal)}
+              >
+                <Text
+                  style={[
+                    styles.mealButtonText,
+                    {
+                      color:
+                        selectedMeal?.type === meal.type ? '#020617' : '#E5E7EB',
+                    },
+                  ]}
+                >
+                  {meal.type}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
           {/* ===== Food Row ===== */}
           <View style={styles.foodRow}>
             <Text style={styles.foodName}>Куриная грудка</Text>

@@ -125,4 +125,25 @@ export default StyleSheet.create({
     fontWeight: '600',
     color: '#020617',
   },
+  /*Выбор приема прищи*/
+  mealOptions: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 16,
+  },
+
+  mealButton: {
+    flex: 1,
+    marginHorizontal: 4,
+    paddingVertical: 10,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  mealButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+
 });

@@ -87,12 +87,12 @@ export default function AnalysisScreen() {
       <View style={styles.uploadCard}>
         <View style={styles.uploadButtons}>
           <TouchableOpacity style={styles.uploadIconButton} onPress={pickImage}>
-            <Ionicons name="image-outline" size={22} color="#22C55E" />
+            <Ionicons name="image-outline" size={24} color="#22C55E" />
             <Text style={styles.uploadIconText}>Галерея</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.uploadIconButton} onPress={takePhoto}>
-            <Ionicons name="camera-outline" size={22} color="#22C55E" />
+            <Ionicons name="camera-outline" size={24} color="#22C55E" />
             <Text style={styles.uploadIconText}>Камера</Text>
           </TouchableOpacity>
         </View>
@@ -100,6 +100,13 @@ export default function AnalysisScreen() {
         <TouchableOpacity style={styles.analysisButton} onPress={() => setResultVisible(true)}>
           <Text style={styles.uploadSubtitle}>Анализировать</Text>
         </TouchableOpacity>
+      </View>
+      {/* Важно */}
+      <View style={styles.warningCard}>
+        <Ionicons name="alert-circle-outline" size={32} color="red" />
+        <Text style={styles.warningText}>
+          ИИ не гарантирует точность измерений
+        </Text>
       </View>
       <ResultModal
         visible={resultVisible}

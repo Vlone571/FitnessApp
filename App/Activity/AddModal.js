@@ -10,8 +10,8 @@ import {
   Platform,
   TextInput,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import styles from './AddModal.styles';
+import { Ionicons } from '@expo/vector-icons';
 
 const MEAL_TYPES = [
   { type: 'Завтрак', color: '#22C55E' },
@@ -26,9 +26,20 @@ export default function AddModal({ visible, onClose, date, onAddEntry }) {
   const [protein, setProtein] = useState('');
   const [fat, setFat] = useState('');
   const [carbs, setCarbs] = useState('');
+  const [error, setError] = useState('');
+
+  const validate = () => {
+    if (!selectedMeal) return 'Выберите приём пищи';
+    if (!calories || Number(calories) <= 0) return 'Введите количество калорий';
+    return '';
+  };
 
   const handleAdd = () => {
-    if (!selectedMeal || !calories) return;
+    const validationError = validate();
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
 
     const newEntry = {
       id: Date.now().toString(),
@@ -40,16 +51,18 @@ export default function AddModal({ visible, onClose, date, onAddEntry }) {
       carbs: Number(carbs) || 0,
       date,
     };
+
     onAddEntry?.(newEntry);
+
+    // reset
     setSelectedMeal(null);
     setCalories('');
     setProtein('');
     setFat('');
     setCarbs('');
-
+    setError('');
     onClose();
   };
-
 
   return (
     <Modal visible={visible} transparent animationType="fade">
@@ -59,12 +72,20 @@ export default function AddModal({ visible, onClose, date, onAddEntry }) {
           style={styles.modalContainer}
         >
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Добавить прием пищи</Text>
+            <Text style={styles.modalTitle}>Добавить приём пищи</Text>
             <Text style={styles.modalDate}>Дата: {date}</Text>
+
+            {/* ❗ Ошибка */}
+            {!!error && (
+              <View style={[styles.input, { flexDirection: 'row', alignItems: 'center', marginBottom: 12 }]}>
+                <Ionicons name="alert-circle-outline" size={32} color="#EF4444" />
+                <Text style={styles.errorText}>{error}</Text>
+              </View>
+            )}
 
             {/* Выбор типа еды */}
             <View style={styles.mealOptions}>
-              {MEAL_TYPES.map((meal) => (
+              {MEAL_TYPES.map(meal => (
                 <TouchableOpacity
                   key={meal.type}
                   style={[
@@ -76,14 +97,19 @@ export default function AddModal({ visible, onClose, date, onAddEntry }) {
                           : '#1E293B',
                     },
                   ]}
-                  onPress={() => setSelectedMeal(meal)}
+                  onPress={() => {
+                    setSelectedMeal(meal);
+                    setError('');
+                  }}
                 >
                   <Text
                     style={[
                       styles.mealButtonText,
                       {
                         color:
-                          selectedMeal?.type === meal.type ? '#020617' : '#E5E7EB',
+                          selectedMeal?.type === meal.type
+                            ? '#020617'
+                            : '#E5E7EB',
                       },
                     ]}
                   >
@@ -93,15 +119,18 @@ export default function AddModal({ visible, onClose, date, onAddEntry }) {
               ))}
             </View>
 
-            {/* Ввод калорий */}
             <TextInput
               placeholder="Калории"
               placeholderTextColor="#94A3B8"
               value={calories}
-              onChangeText={setCalories}
+              onChangeText={text => {
+                setCalories(text);
+                setError('');
+              }}
               keyboardType="numeric"
               style={styles.input}
             />
+
             <TextInput
               placeholder="Белки (г)"
               placeholderTextColor="#94A3B8"

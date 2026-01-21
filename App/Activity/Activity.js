@@ -226,15 +226,15 @@ export default function Activity() {
               />
             </View>
           ) : (
-            <View style={[styles.pieContainer, { maxHeight: calendarMode === 'month' ? '33%' : '60%' }]}>
+            <View style={[styles.pieContainer, { maxHeight: calendarMode === 'month' ? '33%' : '60%', marginTop: calendarMode === 'month' ? '7' : '0' }]}>
               {entries.length > 0 ? (
                 <>
                   <ProgressChart
                     data={dataMacros}
                     width={screenWidth}
-                    height={320}
-                    strokeWidth={32}
-                    radius={32}
+                    height={340}
+                    strokeWidth={34}
+                    radius={34}
                     chartConfig={chartConfig}
                     hideLegend={true}
                     withCustomBarColorFromData

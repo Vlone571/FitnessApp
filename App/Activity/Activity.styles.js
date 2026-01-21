@@ -156,10 +156,8 @@ export default StyleSheet.create({
   },
   /* 8 */
   pieContainer: {
-    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 5
   },
   informationBar: {
     width: '80%',
@@ -168,7 +166,7 @@ export default StyleSheet.create({
     justifyContent: 'space-around',
     backgroundColor: '#1E293B',
     borderRadius: 24,
-    marginTop: 8,
+    marginTop: 15,
     alignItems: 'center',
     height: 70
   },
