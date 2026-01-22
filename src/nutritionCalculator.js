@@ -13,14 +13,14 @@ export function calculateDailyCalories(settings) {
 
   // Множитель по уровню активности
   const activityMultipliers = {
-    'Низкий': 1.2,
-    'Средний': 1.55,
-    'Высокий': 1.725
+    'low': 1.2,
+    'medium': 1.55,
+    'high': 1.725
   };
   let calories = bmr * (activityMultipliers[activityLevel] || 1.55);
 
   // Корректировка по цели
-  if (goal === 'Диета') calories -= 500;
+  if (goal === 'Похудение') calories -= 500;
   if (goal === 'Набор веса') calories += 500;
 
   return Math.round(calories);

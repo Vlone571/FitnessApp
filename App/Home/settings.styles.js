@@ -53,6 +53,15 @@ export default StyleSheet.create({
     fontWeight: '600',
     color: '#E5E7EB',
   },
+  sectionRight: {
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+  },
+  sectionDescriptionSmall: {
+    fontSize: 12,
+    color: '#94A3B8',
+    marginTop: 4,
+  },
   /*Кнопка*/
   tabButton: {
     width: 44,

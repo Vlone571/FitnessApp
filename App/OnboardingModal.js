@@ -36,8 +36,8 @@ export default function OnboardingModal() {
   const weightOptions = Array.from({ length: 200 }, (_, i) => ({ label: `${i + 30} кг`, value: i + 30 }));
   const heightOptions = Array.from({ length: 100 }, (_, i) => ({ label: `${i + 140} см`, value: i + 140 }));
   const activityOptions = ['Низкий', 'Средний', 'Высокий'].map(v => ({ label: v, value: v }));
-  const goalOptions = ['Поддержка веса', 'Диета', 'Набор веса'].map(v => ({ label: v, value: v }));
-  const workoutsOptions = Array.from({ length: 7 }, (_, i) => ({ label: `${i + 1}`, value: i + 1 }));
+  const goalOptions = ['Поддержка веса', 'Похудение', 'Набор веса'].map(v => ({ label: v, value: v }));
+  const workoutsOptions = Array.from({ length: 8 }, (_, i) => ({ label: `${i}`, value: i }));
   const genderOptions = ['Мужской', 'Женский'].map(v => ({ label: v, value: v }));
 
   // Функция пересчета всех показателей

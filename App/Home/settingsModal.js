@@ -49,9 +49,16 @@ export default function SettingsModal({ visible, onClose }) {
   const ageOptions = Array.from({ length: 83 }, (_, i) => ({ label: `${i + 18}`, value: i + 18 }));
   const weightOptions = Array.from({ length: 200 }, (_, i) => ({ label: `${i + 30} кг`, value: i + 30 }));
   const heightOptions = Array.from({ length: 100 }, (_, i) => ({ label: `${i + 140} см`, value: i + 140 }));
-  const activityOptions = ['Низкий', 'Средний', 'Высокий'].map(v => ({ label: v, value: v }));
-  const goalOptions = ['Поддержка веса', 'Диета', 'Набор веса'].map(v => ({ label: v, value: v }));
-  const workoutsOptions = Array.from({ length: 7 }, (_, i) => ({ label: `${i + 1}`, value: i + 1 }));
+  const activityOptions = [
+    { label: 'Малоподвижный', value: 'low', description: 'Офисная работа' },
+    { label: 'Умеренно активный', value: 'medium', description: 'Много гуляю' },
+    { label: 'Очень активный', value: 'high', description: 'Физический труд' },
+  ];
+  const activityOptionObj = activityOptions.find(o => o.value === activityLevel) || null;
+  const activityLabel = activityOptionObj?.label || activityLevel;
+  const activityDescription = activityOptionObj?.description || '';
+  const goalOptions = ['Поддержка веса', 'Похудение', 'Набор веса'].map(v => ({ label: v, value: v }));
+  const workoutsOptions = Array.from({ length: 8 }, (_, i) => ({ label: `${i}`, value: i }));
   const genderOptions = ['Мужской', 'Женский'].map(v => ({ label: v, value: v }));
 
   // Функция для пересчета всех показателей
@@ -112,7 +119,10 @@ export default function SettingsModal({ visible, onClose }) {
 
           <TouchableOpacity style={styles.section} onPress={() => setActivePicker('activityLevel')}>
             <Text style={styles.sectionTitle}>Уровень активности</Text>
-            <Text style={styles.sectionDescription}>{activityLevel}</Text>
+            <View style={styles.sectionRight}>
+              <Text style={styles.sectionDescription}>{activityLabel}</Text>
+              {activityDescription ? <Text style={styles.sectionDescriptionSmall}>{activityDescription}</Text> : null}
+            </View>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.section} onPress={() => setActivePicker('goal')}>
