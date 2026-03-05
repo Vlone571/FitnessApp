@@ -51,7 +51,7 @@ export default function SettingsModal({ visible, onClose }) {
   const heightOptions = Array.from({ length: 100 }, (_, i) => ({ label: `${i + 140} см`, value: i + 140 }));
   const activityOptions = [
     { label: 'Малоподвижный', value: 'low', description: 'Офисная работа' },
-    { label: 'Умеренно активный', value: 'medium', description: 'Много гуляю' },
+    { label: 'Умеренно активный', value: 'medium', description: 'Частые прогулки' },
     { label: 'Очень активный', value: 'high', description: 'Физический труд' },
   ];
   const activityOptionObj = activityOptions.find(o => o.value === activityLevel) || null;
