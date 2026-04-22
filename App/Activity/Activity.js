@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { View, Text, FlatList, TouchableOpacity, StatusBar, Alert, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Calendar, WeekCalendar, CalendarProvider, LocaleConfig, } from 'react-native-calendars';
+import { Calendar, WeekCalendar, CalendarProvider, LocaleConfig } from 'react-native-calendars';
 import { Ionicons } from '@expo/vector-icons';
 import { ProgressChart } from 'react-native-chart-kit';
 import styles from './Activity.styles';
@@ -40,23 +40,30 @@ const calendarTheme = {
 
 export default function Activity() {
   const today = new Date().toISOString().split('T')[0];
-  const { data, addEntry, removeEntry, settings, getWater } = useFood();
+  const { data, addEntry, removeEntry, toggleEntryCompleted, settings, getWater } = useFood();
   const [selectedDate, setSelectedDate] = useState(today);
-  const [calendarMode, setCalendarMode] = useState('week'); // week | month
-  const [viewMode, setViewMode] = useState('list'); // list | pie
+  const [calendarMode, setCalendarMode] = useState('week');
+  const [viewMode, setViewMode] = useState('list');
   const [isModalVisible, setModalVisible] = useState(false);
+
   const entries = data[selectedDate] || [];
-  const totalCalories = entries.reduce((sum, item) => sum + item.calories, 0);
-  const totalMacros = entries.reduce(
-    (acc, item) => {
-      acc.protein += item.protein || 0;
-      acc.fat += item.fat || 0;
-      acc.carbs += item.carbs || 0;
+
+  const countedEntries = entries.filter(e =>
+    e.completed === undefined || e.completed === true
+  );
+
+  const totalCalories = countedEntries.reduce((sum, e) => sum + e.calories, 0);
+  const totalMacros = countedEntries.reduce(
+    (acc, e) => {
+      acc.protein += e.protein || 0;
+      acc.fat += e.fat || 0;
+      acc.carbs += e.carbs || 0;
       return acc;
     },
     { protein: 0, fat: 0, carbs: 0 }
   );
-  const screenWidth = Dimensions.get("window").width;
+
+  const screenWidth = Dimensions.get('window').width;
   const waterForSelectedDate = getWater(selectedDate) || 0;
 
   const dataMacros = {
@@ -68,6 +75,7 @@ export default function Activity() {
     ],
     colors: ['#22C55E', '#F59E0B', '#3B82F6']
   };
+
   const chartConfig = {
     backgroundGradientFrom: 'transparent',
     backgroundGradientTo: 'transparent',
@@ -95,56 +103,98 @@ export default function Activity() {
       ]
     );
   };
+
   const markedDates = useMemo(() => {
     let marked = {};
-
-    // 1. Проходим по всем датам, где есть записи
     Object.keys(data).forEach((date) => {
       const dayEntries = data[date] || [];
       if (dayEntries.length === 0) return;
 
-      // Считаем калории за этот конкретный день
-      const dayCalories = dayEntries.reduce((sum, item) => sum + item.calories, 0);
+      // В маркировке календаря тоже считаем только выполненные/ручные
+      const dayCalories = dayEntries
+        .filter(e => e.completed === undefined || e.completed === true)
+        .reduce((sum, item) => sum + item.calories, 0);
+
       const goalCalories = (settings && settings.calories) || 2751;
-
-      // Условие "закрытия" дня (например, набрано > 90% от нормы)
       const isGoalReached = dayCalories >= goalCalories * 0.9;
-
       marked[date] = {
-        marked: true, // показывать точку
-        dotColor: isGoalReached ? '#22C55E' : '#94A3B8', // Зеленая если закрыто, серая если просто активность
+        marked: true,
+        dotColor: isGoalReached ? '#22C55E' : '#94A3B8',
       };
     });
-
-    // 2. Добавляем стиль для выбранной даты (selected)
     marked[selectedDate] = {
       ...marked[selectedDate],
       selected: true,
       selectedColor: '#22C55E',
       selectedTextColor: '#020617',
     };
-
     return marked;
   }, [data, selectedDate, settings]);
 
-  // renderItem для FlatList
-  const renderEntry = ({ item }) => (
-    <TouchableOpacity
-      onLongPress={() => confirmDelete(item)}
-      style={styles.card}
-    >
-      <View style={[styles.cardIndicator, { backgroundColor: item.color }]} />
-      <View>
-        <Text style={styles.cardTitle}>{item.dish || item.name || item.type}</Text>
-        <Text style={styles.cardCalories}>{item.type} · {item.calories} kcal</Text>
-        <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
-          <Text style={styles.macroText}>Белки: {item.protein || 0} г</Text>
-          <Text style={styles.macroText}>Жиры: {item.fat || 0} г</Text>
-          <Text style={styles.macroText}>Углеводы: {item.carbs || 0} г</Text>
+  // ─── Карточка приёма пищи ─────────────────────────────────────────────────
+  const renderEntry = ({ item }) => {
+    const isGenerated = item.completed !== undefined; // сгенерированная запись
+    const isCompleted = !!item.completed;
+
+    return (
+      <TouchableOpacity
+        onLongPress={() => confirmDelete(item)}
+        activeOpacity={0.85}
+        style={[
+          styles.card,
+          isCompleted && {
+            opacity: 0.65,
+            borderColor: '#22C55E',
+            borderWidth: 1,
+          },
+        ]}
+      >
+        <View style={[styles.cardIndicator, { backgroundColor: item.color }]} />
+
+        <View style={{ flex: 1 }}>
+          <Text style={[
+            styles.cardTitle,
+            isCompleted && { textDecorationLine: 'line-through', color: '#94A3B8' }
+          ]}>
+            {item.dish || item.name || item.type}
+          </Text>
+          <Text style={styles.cardCalories}>
+            {item.type} · {item.calories} kcal
+          </Text>
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
+            <Text style={styles.macroText}>Б: {item.protein || 0} г</Text>
+            <Text style={styles.macroText}>Ж: {item.fat || 0} г</Text>
+            <Text style={styles.macroText}>У: {item.carbs || 0} г</Text>
+          </View>
         </View>
-      </View>
-    </TouchableOpacity>
-  );
+
+        {/* Кнопка выполнения — только у сгенерированных записей */}
+        {isGenerated && (
+          <TouchableOpacity
+            onPress={() => toggleEntryCompleted(selectedDate, item.id)}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: 18,
+              backgroundColor: isCompleted ? '#22C55E' : '#1E293B',
+              borderWidth: 2,
+              borderColor: isCompleted ? '#22C55E' : '#334155',
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginLeft: 8,
+            }}
+          >
+            <Ionicons
+              name={isCompleted ? 'checkmark' : 'checkmark-outline'}
+              size={20}
+              color={isCompleted ? '#020617' : '#475569'}
+            />
+          </TouchableOpacity>
+        )}
+      </TouchableOpacity>
+    );
+  };
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -156,23 +206,18 @@ export default function Activity() {
           {/* ===== Переключение Неделя / Месяц ===== */}
           <View style={styles.calendarToggle}>
             <TouchableOpacity
-              style={[styles.calendarToggleButton,
-              calendarMode === 'week' && styles.calendarToggleActive]}
+              style={[styles.calendarToggleButton, calendarMode === 'week' && styles.calendarToggleActive]}
               onPress={() => setCalendarMode('week')}
             >
-              <Text style={[styles.calendarToggleText,
-              calendarMode === 'week' && styles.calendarToggleTextActive]}>
+              <Text style={[styles.calendarToggleText, calendarMode === 'week' && styles.calendarToggleTextActive]}>
                 Неделя
               </Text>
             </TouchableOpacity>
-
             <TouchableOpacity
-              style={[styles.calendarToggleButton,
-              calendarMode === 'month' && styles.calendarToggleActive]}
+              style={[styles.calendarToggleButton, calendarMode === 'month' && styles.calendarToggleActive]}
               onPress={() => setCalendarMode('month')}
             >
-              <Text style={[styles.calendarToggleText,
-              calendarMode === 'month' && styles.calendarToggleTextActive]}>
+              <Text style={[styles.calendarToggleText, calendarMode === 'month' && styles.calendarToggleTextActive]}>
                 Месяц
               </Text>
             </TouchableOpacity>
@@ -191,61 +236,52 @@ export default function Activity() {
               <WeekCalendar
                 firstDay={1}
                 onDayPress={(day) => setSelectedDate(day.dateString)}
-                markedDates={markedDates} // Используем нашу переменную
+                markedDates={markedDates}
                 theme={calendarTheme}
               />
             )}
           </View>
 
-          {/* ===== Сводка ===== */}
+          {/* ===== Сводка калорий ===== */}
           <View style={[styles.summaryContainer, { marginTop: calendarMode === 'month' ? '0' : '16' }]}>
             <View>
               <Text style={styles.summaryLabel}>Всего за день</Text>
-              <Text style={styles.summaryValue}>{totalCalories} / {(settings && settings.calories) || 2751} kcal</Text>
+              <Text style={styles.summaryValue}>
+                {totalCalories} / {(settings && settings.calories) || 2751} kcal
+              </Text>
             </View>
-
             <View style={styles.tabBarButtons}>
               <View style={styles.toggleWrapper}>
                 <TouchableOpacity
-                  style={[styles.toggleButton,
-                  viewMode === 'pie' && styles.toggleButtonActive]}
+                  style={[styles.toggleButton, viewMode === 'pie' && styles.toggleButtonActive]}
                   onPress={() => setViewMode('pie')}
                 >
-                  <Ionicons
-                    name="pie-chart"
-                    size={20}
-                    color={viewMode === 'pie' ? '#020617' : '#94A3B8'}
-                  />
+                  <Ionicons name="pie-chart" size={20} color={viewMode === 'pie' ? '#020617' : '#94A3B8'} />
                 </TouchableOpacity>
-
                 <TouchableOpacity
-                  style={[styles.toggleButton,
-                  viewMode === 'list' && styles.toggleButtonActive]}
+                  style={[styles.toggleButton, viewMode === 'list' && styles.toggleButtonActive]}
                   onPress={() => setViewMode('list')}
                 >
-                  <Ionicons
-                    name="list"
-                    size={20}
-                    color={viewMode === 'list' ? '#020617' : '#94A3B8'}
-                  />
+                  <Ionicons name="list" size={20} color={viewMode === 'list' ? '#020617' : '#94A3B8'} />
                 </TouchableOpacity>
               </View>
-
-              <TouchableOpacity
-                style={styles.tabButton}
-                onPress={() => setModalVisible(true)}
-              >
+              <TouchableOpacity style={styles.tabButton} onPress={() => setModalVisible(true)}>
                 <Ionicons name="add" size={24} color="#020617" />
               </TouchableOpacity>
             </View>
           </View>
+
+          {/* ===== Вода ===== */}
           {calendarMode !== 'month' && (
             <View style={[styles.summaryContainer, { marginTop: 8 }]}>
               <Text style={styles.summaryLabel}>Выпито воды</Text>
-              <Text style={styles.summaryValue}>{waterForSelectedDate} / {(settings && settings.water) || 2400} мл</Text>
+              <Text style={styles.summaryValue}>
+                {waterForSelectedDate} / {(settings && settings.water) || 2400} мл
+              </Text>
             </View>
           )}
-          {/* ===== Контент ===== */}
+
+          {/* ===== Контент: список или диаграмма ===== */}
           {viewMode === 'list' ? (
             <View style={{ maxHeight: calendarMode === 'month' ? '33%' : '60%', flexGrow: 0 }}>
               <FlatList
@@ -257,7 +293,10 @@ export default function Activity() {
               />
             </View>
           ) : (
-            <View style={[styles.pieContainer, { maxHeight: calendarMode === 'month' ? '33%' : '60%', marginTop: calendarMode === 'month' ? '7' : '0' }]}>
+            <View style={[styles.pieContainer, {
+              maxHeight: calendarMode === 'month' ? '33%' : '60%',
+              marginTop: calendarMode === 'month' ? '7' : '0'
+            }]}>
               {entries.length > 0 ? (
                 <>
                   <ProgressChart
@@ -270,8 +309,6 @@ export default function Activity() {
                     hideLegend={true}
                     withCustomBarColorFromData
                   />
-
-                  {/* Кастомная легенда */}
                   {calendarMode !== 'month' && (
                     <View style={styles.informationBar}>
                       <View style={{ alignItems: 'center', marginHorizontal: 15 }}>
@@ -281,7 +318,6 @@ export default function Activity() {
                           {totalMacros.protein}/{(settings && settings.protein) || 138}
                         </Text>
                       </View>
-
                       <View style={{ alignItems: 'center' }}>
                         <View style={{ width: 12, height: 12, backgroundColor: '#F59E0B', borderRadius: 6, marginBottom: 4 }} />
                         <Text style={{ fontSize: 16, color: '#E5E7EB' }}>Жиры</Text>
@@ -289,7 +325,6 @@ export default function Activity() {
                           {totalMacros.fat}/{(settings && settings.fat) || 76}
                         </Text>
                       </View>
-
                       <View style={{ alignItems: 'center' }}>
                         <View style={{ width: 12, height: 12, backgroundColor: '#3B82F6', borderRadius: 6, marginBottom: 4 }} />
                         <Text style={{ fontSize: 16, color: '#E5E7EB' }}>Углеводы</Text>
@@ -299,25 +334,22 @@ export default function Activity() {
                       </View>
                     </View>
                   )}
-
                 </>
               ) : (
                 <Text style={styles.empty}>Нет данных для диаграммы</Text>
               )}
             </View>
-
           )}
+
         </View>
       </CalendarProvider>
 
-      {/* ===== AddModal ===== */}
       <AddModal
         visible={isModalVisible}
         onClose={() => setModalVisible(false)}
         date={selectedDate}
         onAddEntry={handleAddEntry}
       />
-
     </SafeAreaView>
   );
 }

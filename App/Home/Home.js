@@ -30,6 +30,8 @@ export default function Home() {
   const [addModalVisible, setAddModalVisible] = useState(false);
   const [selectedDateForCreate, setSelectedDateForCreate] = useState(today);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [successModal, setSuccessModal] = useState({ visible: false, date: '', count: 0 });
+  const [confirmModal, setConfirmModal] = useState({ visible: false, pendingSettings: null });
 
   const { data, settings, addWater, removeWater, getWater, addEntry } = useFood();
 
@@ -46,8 +48,14 @@ export default function Home() {
   const handleRemoveWater = () => removeWater(today, waterPerCup);
 
   const todayEntries = data[today] || [];
-  const totalCalories = todayEntries.reduce((sum, item) => sum + (item.calories || 0), 0);
-  const totalMacros = todayEntries.reduce(
+
+  // Считаем только: ручные (completed === undefined) + выполненные сгенерированные (completed === true)
+  const countedEntries = todayEntries.filter(e =>
+    e.completed === undefined || e.completed === true
+  );
+
+  const totalCalories = countedEntries.reduce((sum, item) => sum + (item.calories || 0), 0);
+  const totalMacros = countedEntries.reduce(
     (acc, item) => {
       acc.protein += item.protein || 0;
       acc.fat += item.fat || 0;
@@ -112,14 +120,8 @@ export default function Home() {
     // 2. Проверяем, есть ли уже рацион на выбранную дату
     const existingEntries = data[selectedDateForCreate] || [];
     if (existingEntries.length > 0) {
-      Alert.alert(
-        'Рацион уже существует',
-        `На ${formatDateDisplay(selectedDateForCreate)} уже есть ${existingEntries.length} записей. Заменить их новым рационом?`,
-        [
-          { text: 'Отмена', style: 'cancel' },
-          { text: 'Заменить', style: 'destructive', onPress: () => sendGenerateRequest(s) },
-        ]
-      );
+      setCreateDateModalVisible(false);
+      setConfirmModal({ visible: true, pendingSettings: s });
       return;
     }
 
@@ -179,16 +181,13 @@ export default function Home() {
           fat: Number(meal.fat),
           carbs: Number(meal.carbs),
           date: selectedDateForCreate,
+          completed: false, // сгенерированная запись — не учитывается пока не отмечена
         };
         addEntry(selectedDateForCreate, entry);
       });
 
       // 7. Показываем успех
-      Alert.alert(
-        '✅ Рацион создан',
-        `Добавлено ${generatedMeals.length} приёма пищи на ${formatDateDisplay(selectedDateForCreate)}. Откройте вкладку Активность, чтобы посмотреть.`,
-        [{ text: 'Отлично!' }]
-      );
+      setSuccessModal({ visible: true, date: selectedDateForCreate, count: generatedMeals.length });
 
     } catch (error) {
       console.error('❌ Ошибка генерации рациона:', error.message);
@@ -347,6 +346,117 @@ export default function Home() {
           visible={showDayCompleteModal}
           onClose={() => setShowDayCompleteModal(false)}
         />
+
+        {/* ===== Кастомный алерт: рацион уже существует ===== */}
+        <Modal visible={confirmModal.visible} transparent animationType="fade">
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalContainerSmall}>
+
+              {/* Иконка */}
+              <View style={{ alignItems: 'center', marginBottom: 16 }}>
+                <View style={{
+                  width: 56,
+                  height: 56,
+                  borderRadius: 28,
+                  backgroundColor: '#1E293B',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  marginBottom: 12,
+                }}>
+                  <Ionicons name="calendar-outline" size={28} color="#F59E0B" />
+                </View>
+                <Text style={[styles.macroTitle, { fontSize: 18, textAlign: 'center' }]}>
+                  Рацион уже существует
+                </Text>
+              </View>
+
+              {/* Описание */}
+              <Text style={styles.microtext}>
+                На {formatDateDisplay(selectedDateForCreate)} уже есть{' '}
+                <Text style={{ color: '#E5E7EB', fontWeight: '600' }}>
+                  {(data[selectedDateForCreate] || []).length} записей.
+                </Text>
+                {'\nХотите создать новый рацион?'}
+              </Text>
+
+              {/* Кнопки */}
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                <TouchableOpacity
+                  onPress={() => {
+                    setConfirmModal({ visible: false, pendingSettings: null });
+                    setCreateDateModalVisible(true);
+                  }}
+                  style={{
+                    flex: 1,
+                    paddingVertical: 13,
+                    borderRadius: 12,
+                    backgroundColor: '#1E293B',
+                    alignItems: 'center',
+                    borderWidth: 1,
+                    borderColor: '#334155',
+                  }}
+                >
+                  <Text style={{ color: '#94A3B8', fontWeight: '600', fontSize: 15 }}>Отмена</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  onPress={() => {
+                    const s = confirmModal.pendingSettings;
+                    setConfirmModal({ visible: false, pendingSettings: null });
+                    sendGenerateRequest(s);
+                  }}
+                  style={{
+                    flex: 1,
+                    paddingVertical: 13,
+                    borderRadius: 12,
+                    backgroundColor: '#22C55E',
+                    alignItems: 'center',
+                  }}
+                >
+                  <Text style={{ color: '#020617', fontWeight: '700', fontSize: 15 }}>Создать</Text>
+                </TouchableOpacity>
+              </View>
+
+            </View>
+          </View>
+        </Modal>
+
+        {/* ===== Модальное окно успеха: рацион создан ===== */}
+        <Modal visible={successModal.visible} transparent animationType="fade">
+          <View style={styles.modalOverlay}>
+            <View style={[styles.modalContainerSmall, { alignItems: 'center', paddingVertical: 32 }]}>
+
+              <Ionicons name="checkmark-circle" size={64} color="#22C55E" />
+
+              <Text style={[styles.macroTitle, { fontSize: 20, marginTop: 16, marginBottom: 8 }]}>
+                Рацион создан
+              </Text>
+
+              <Text style={{ color: '#94A3B8', fontSize: 14, textAlign: 'center', lineHeight: 22, marginBottom: 4 }}>
+                Добавлено{' '}
+                <Text style={{ color: '#E5E7EB', fontWeight: '600' }}>
+                  {successModal.count} приёма пищи
+                </Text>
+                {' '}на{' '}
+                <Text style={{ color: '#E5E7EB', fontWeight: '600' }}>
+                  {formatDateDisplay(successModal.date)}
+                </Text>
+              </Text>
+              <Text style={{ color: '#94A3B8', fontSize: 14, textAlign: 'center', lineHeight: 22, marginBottom: 28 }}>
+                {'Откройте вкладку Дневник, чтобы посмотреть.'}
+              </Text>
+
+              <TouchableOpacity
+                onPress={() => setSuccessModal({ visible: false, date: '', count: 0 })}
+                style={[styles.nutritionButton, { width: '100%' }]}
+              >
+                <Text style={styles.nutritionButtonText}>Отлично!</Text>
+              </TouchableOpacity>
+
+            </View>
+          </View>
+        </Modal>
+
       </View>
     </SafeAreaView>
   );

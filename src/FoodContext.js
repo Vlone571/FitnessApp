@@ -29,7 +29,6 @@ export const FoodProvider = ({ children }) => {
   const STORAGE_KEY_FIRSTLAUNCH = '@first_launch_done';
   const STORAGE_KEY_WATER = '@food_water';
 
-  // Загрузка данных при старте приложения
   useEffect(() => {
     const loadData = async () => {
       try {
@@ -42,7 +41,6 @@ export const FoodProvider = ({ children }) => {
     loadData();
   }, []);
 
-  // Загрузка настроек при старте
   useEffect(() => {
     const loadSettings = async () => {
       try {
@@ -57,8 +55,6 @@ export const FoodProvider = ({ children }) => {
     loadSettings();
   }, []);
 
-  // Загрузка флага первого запуска
-  // null = loading, true = first launch, false = not first
   const [isFirstLaunch, setIsFirstLaunch] = useState(null);
   useEffect(() => {
     const loadFirst = async () => {
@@ -73,7 +69,6 @@ export const FoodProvider = ({ children }) => {
     loadFirst();
   }, []);
 
-  // Сохранение данных при каждом изменении
   useEffect(() => {
     const saveData = async () => {
       try {
@@ -85,10 +80,8 @@ export const FoodProvider = ({ children }) => {
     saveData();
   }, [data]);
 
-  // Вода по датам (ml)
   const [waterData, setWaterData] = useState({});
 
-  // Загрузка воды при старте
   useEffect(() => {
     const loadWater = async () => {
       try {
@@ -101,7 +94,6 @@ export const FoodProvider = ({ children }) => {
     loadWater();
   }, []);
 
-  // Сохранение воды при изменении
   useEffect(() => {
     const saveWater = async () => {
       try {
@@ -113,7 +105,6 @@ export const FoodProvider = ({ children }) => {
     saveWater();
   }, [waterData]);
 
-  // Сохранение настроек при изменении
   useEffect(() => {
     const saveSettings = async () => {
       try {
@@ -139,11 +130,20 @@ export const FoodProvider = ({ children }) => {
     });
   };
 
+  // Переключает поле completed у записи (для отслеживания выполнения приёма пищи)
+  const toggleEntryCompleted = (date, id) => {
+    setData(prev => {
+      const updated = (prev[date] || []).map(e =>
+        e.id === id ? { ...e, completed: !e.completed } : e
+      );
+      return { ...prev, [date]: updated };
+    });
+  };
+
   const updateSettings = (patch) => {
     setSettings(prev => ({ ...prev, ...patch }));
   };
 
-  // Вода: операции по дате
   const getWater = (date) => {
     return waterData[date] || 0;
   };
@@ -181,6 +181,7 @@ export const FoodProvider = ({ children }) => {
       data,
       addEntry,
       removeEntry,
+      toggleEntryCompleted,
       settings,
       updateSettings,
       setSettings: updateSettings,
