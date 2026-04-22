@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, Modal } from 'react-native';
+import { View, Text, TouchableOpacity, Modal, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import styles from './Home.styles';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -115,7 +115,7 @@ export default function Home() {
 
 
         {/* Вода */}
-        <View style={[styles.profile, { marginBottom: 12, marginTop: 12 }]}>
+        <View style={[styles.profile, { marginBottom: 8, marginTop: 8 }]}>
           <View>
             <Text style={styles.sub}>Потребление воды </Text>
             <Text style={styles.waterText}>{waterDrank} / {waterGoal} мл</Text>
@@ -144,6 +144,15 @@ export default function Home() {
               />
             </View>
           ))}
+        </View>
+        {/* Рацион питания */}
+        <View style={styles.nutritionCard}>
+          <TouchableOpacity
+            style={styles.nutritionButton}
+            onPress={() => console.log('Создать рацион питания')}
+          >
+            <Text style={styles.nutritionButtonText}>Создать рацион питания</Text>
+          </TouchableOpacity>
         </View>
         <SettingsModal visible={isModalVisible} onClose={() => setModalVisible(false)} />
         <Congratulation visible={showDayCompleteModal} onClose={() => setShowDayCompleteModal(false)} />

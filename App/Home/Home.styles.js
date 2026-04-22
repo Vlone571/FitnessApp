@@ -50,9 +50,36 @@ export default StyleSheet.create({
     color: '#22C55E',
   },
 
+  /* Рацион питания */
+  nutritionCard: {
+    backgroundColor: '#1E293B',
+    borderRadius: 16,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#1E293B',
+    marginBottom: 12,
+  },
+
+  nutritionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#22C55E',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    textAlign: "center",
+  },
+
+  nutritionButtonText: {
+    color: '#020617',
+    fontWeight: '600',
+    fontSize: 16,
+  },
+
   /* ===== Макросы ===== */
   macrosContainer: {
-    marginTop: 24,
+    marginTop: 15,
   },
   macroBlock: {
     marginBottom: 16,
@@ -90,16 +117,16 @@ export default StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'center',
-    marginVertical: 16,
+    marginVertical: 12,
     gap: 8,
     backgroundColor: '#1E293B',
     borderRadius: 16,
-    padding: 16,
+    padding: 12,
   },
 
   cup: {
-    width: 50,
-    height: 50,
+    width: 40,
+    height: 40,
     margin: 4,
     borderWidth: 2,
     borderColor: '#22C55E',

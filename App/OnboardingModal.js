@@ -77,7 +77,6 @@ export default function OnboardingModal() {
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
           <Text style={{ fontSize: 18, marginBottom: 16, color: '#94A3B8' }}>Давай зададим твои стартовые настройки</Text>
 
-          {/* Поля как в SettingsModal */}
           <TouchableOpacity style={styles.section} onPress={() => setActivePicker('gender')}>
             <Text style={styles.sectionTitle}>Пол</Text>
             <Text style={styles.sectionDescription}>{gender}</Text>
