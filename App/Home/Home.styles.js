@@ -76,6 +76,60 @@ export default StyleSheet.create({
     fontWeight: '600',
     fontSize: 16,
   },
+  tabButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#22C55E',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: 8,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 16,
+  },
+
+  modalContainerSmall: {
+    width: '100%',
+    backgroundColor: '#0B1220',
+    borderRadius: 12,
+    padding: 16,
+  },
+
+  dateSelector: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#1E293B',
+    padding: 8,
+    borderRadius: 12,
+  },
+
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+
+  closeButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#22C55E',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: 8,
+  },
+
+  modalCreateButton: {
+    width: '100%',
+    alignSelf: 'stretch',
+  },
 
   /* ===== Макросы ===== */
   macrosContainer: {
@@ -96,7 +150,6 @@ export default StyleSheet.create({
     color: '#E5E7EB',
     fontWeight: '500',
   },
-
   macroNumbers: {
     fontSize: 14,
     color: '#94A3B8',

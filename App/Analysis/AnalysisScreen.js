@@ -7,6 +7,7 @@ import { useFood } from '../../src/FoodContext';
 import styles from './AnalysisScreen.styles';
 import * as ImagePicker from 'expo-image-picker';
 
+
 export default function AnalysisScreen() {
   const [resultVisible, setResultVisible] = useState(false);
   const [imageUri, setImageUri] = useState(null);
