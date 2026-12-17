@@ -1,3 +1,4 @@
+import { API_BASE_URL, API_SETUP_MESSAGE } from '../../src/apiConfig';
 import React, { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, Modal, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -9,7 +10,6 @@ import Congratulation from './Congratulation';
 import AddModal from '../Activity/AddModal';
 import { useFood } from '../../src/FoodContext';
 
-const API_BASE_URL = 'http://192.168.0.103:8000';
 
 export default function Home() {
   const todayFormatted = (() => {
@@ -129,6 +129,7 @@ export default function Home() {
   };
 
   const sendGenerateRequest = async (s) => {
+    if (!API_BASE_URL) return Alert.alert('Сервер не настроен', API_SETUP_MESSAGE);
     setIsGenerating(true);
     setCreateDateModalVisible(false);
 
@@ -161,8 +162,7 @@ export default function Home() {
       });
 
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.detail ?? `HTTP ${response.status}`);
+        throw new Error(`HTTP ${response.status}`);
       }
 
       // 5. Получаем массив из 4 приёмов пищи от Gemini
@@ -190,10 +190,9 @@ export default function Home() {
       setSuccessModal({ visible: true, date: selectedDateForCreate, count: generatedMeals.length });
 
     } catch (error) {
-      console.error('❌ Ошибка генерации рациона:', error.message);
       Alert.alert(
         'Ошибка',
-        `Не удалось сгенерировать рацион: ${error.message}`,
+        'Не удалось создать рацион. Проверьте подключение к серверу.',
         [{ text: 'OK' }]
       );
       // Если запрос не прошёл — снова открываем модальное окно выбора даты

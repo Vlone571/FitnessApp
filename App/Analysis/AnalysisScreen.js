@@ -1,3 +1,4 @@
+import { API_BASE_URL, API_SETUP_MESSAGE } from '../../src/apiConfig';
 import { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, Image, Alert, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -79,6 +80,7 @@ export default function AnalysisScreen() {
       return;
     }
 
+    if (!API_BASE_URL) return Alert.alert('Сервер не настроен', API_SETUP_MESSAGE);
     try {
       setLoading(true);
       setResultVisible(true);
@@ -90,7 +92,7 @@ export default function AnalysisScreen() {
         name: 'food.jpg',
       });
 
-      const response = await fetch('http://192.168.0.103:8000/analyze-food', {
+      const response = await fetch(`${API_BASE_URL}/analyze-food`, {
         method: 'POST',
         body: formData,
         headers: {
@@ -99,15 +101,13 @@ export default function AnalysisScreen() {
       });
 
       if (!response.ok) {
-        const errorText = await response.text();
-        console.log('Server error text:', errorText);
+
         throw new Error(`Ошибка сервера: ${response.status}`);
       }
 
       const data = await response.json();
       setResult(data);
     } catch (err) {
-      console.log('analyzePhoto error', err);
       Alert.alert('Ошибка', 'Не удалось проанализировать фото');
     } finally {
       setLoading(false);
